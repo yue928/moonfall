@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Page</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand" data-language="brand">My Site</div>
+    <nav>
+      <a href="HomePage.html" data-language="navHome">Home</a>
+      <a href="Info.html" data-language="navAbout">Info</a>
+    </nav>
+    <!-- the switcher markup is injected here by language.js -->
+    <div id="lang-switcher"></div>
+  </header>
+
+  <main class="hero">
+    <h1 data-language="homeHeading">Welcome to my site</h1>
+    <p data-language="homeIntro">This page opened in your device's language automatically.</p>
+    <button class="cta" data-language="cta">Get started</button>
+  </main>
+
+  <!-- same script on every page = same language everywhere -->
+  <script src="language.js"></script>
+</body>
+</html>

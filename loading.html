@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Loading</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloria+Hallelujah&display=swap" rel="stylesheet">
+
+<style>
+  :root { --paper: #FFFFF0; --ink: #211f1a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+
+  body {
+    min-height: 100svh;
+    background: var(--paper);
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    cursor: pointer;    /* click anywhere replays the demo */
+    transition: opacity 0.8s ease, transform 0.8s ease;     /* Block 1: the leave animation */
+  }
+
+  /* pick ONE of these classes in the JS below (gotoHomePage) */
+  body.leave-fade    { opacity: 0; }                          /* fade away */
+  body.leave-up      { transform: translateY(-100%); }        /* slide upwards */
+  body.leave-up-fade { opacity: 0; transform: translateY(-60px); } /* slide up + fade */
+
+  .stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 4vw, 60px);
+    padding: 24px;
+  }
+
+  .name {
+    font-family: "Gloria Hallelujah", cursive;
+    font-size: clamp(10px, 3vw, 20px);
+    letter-spacing: 0.5px;
+    flex: 0 0 auto;
+  }
+
+  .frame {
+    flex: 0 0 auto;
+    width: clamp(25px, 5vw, 70px);
+    height: clamp(25px, 5vw, 70px);
+    display: grid;
+    place-items: center;
+  }
+
+  canvas.moon { width: 100%; height: 100%; }
+
+  .pct {
+    font-family: "Gloria Hallelujah", cursive;
+    font-weight: 400;
+    font-size: clamp(10px, 3vw, 20px);
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    flex: 0 0 auto;
+    min-width: 3.4ch;
+  }
+
+  @media (max-width: 600px) { .stage { flex-direction: column; gap: 18px; } }
+</style>
+</head>
+<body>
+
+  <div class="stage" role="status" aria-live="polite" aria-label="Loading">
+    <div class="name">Arana</div>
+    <div class="frame">
+      <canvas class="moon" id="moon" width="560" height="560" aria-hidden="true"></canvas>
+    </div>
+    <div class="pct" id="pct">0%</div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+//   moon animation stage
+  const STAGES = [
+    { at: 0.00, filter: "grayscale(1) brightness(1.9) opacity(0)"                 }, //   0%  empty
+    { at: 0.05, filter: "grayscale(1) brightness(1.85) contrast(0.70) opacity(1)" }, //   5%  faint shadow-grey
+    { at: 0.10, filter: "grayscale(1) brightness(1.62) contrast(0.78)"            }, //  10%  light grey
+    { at: 0.20, filter: "grayscale(1) brightness(1.18) contrast(0.92)"            }, //  20%  grey
+    { at: 0.30, filter: "grayscale(0.55) sepia(0.5) saturate(1.3) brightness(1.42)" }, // 30% light yellow
+    { at: 0.50, filter: "grayscale(0.30) sepia(0.45) saturate(1.5) brightness(1.26)" }, // 50%
+    { at: 0.70, filter: "grayscale(0.15) sepia(0.30) saturate(1.4) brightness(1.13)" }, // 70%
+    { at: 0.85, filter: "grayscale(0.55) sepia(0.5) saturate(1.3) brightness(1.42) " }, // 85%
+    { at: 1.00, filter: "none"                                                    }, // 100%  the painting itself
+  ];
+// grayscale(0.06) sepia(0.15) saturate(1.2) brightness(1.05)
+
+
+  const CONFIG = {
+    demoDuration: 5200,   // ms for the 0->100 animation
+    feather:      14,     // px softness of the left->right wash edge
+    discInset:    0.985,  // circle mask radius (1 = full). <1 trims image edge
+    grainUntil:   0.40,   // grain fades out by this progress
+    grainMax:     0.55,   // grain strength (0..1). "noisy points before 20%"
+  };
+
+  // where to go and how to leave
+  const GO_TO      = "HomePage.html";   // page to open when loading finishes
+  const LEAVE_CLASS = "leave-fade";  // "leave-fade" | "leave-up" | "leave-up-fade"
+  const LEAVE_MS    = 800;              // must match the 0.8s in the CSS above
+
+
+  // The moon texture. Swap MOON_SRC for any square image URL/path.
+  const MOON_SRC = "moon.jpg";
+  /* ================= end of edit block ================================= */
+
+
+  const canvas = document.getElementById("moon");
+  const ctx = canvas.getContext("2d");
+  const pctEl = document.getElementById("pct");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  const SIZE = 560;
+  canvas.width = SIZE * DPR;
+  canvas.height = SIZE * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  const off = document.createElement("canvas");
+  off.width = SIZE * DPR; off.height = SIZE * DPR;
+  const octx = off.getContext("2d");
+  octx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  const cx = SIZE / 2, cy = SIZE / 2, R = SIZE / 2;
+  const rDisc = R * CONFIG.discInset;
+  const left = cx - R, diam = R * 2;
+
+  let seed = 987654321;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) & 0x7fffffff) / 0x7fffffff;
+  const GRAIN = [];
+  for (let i = 0; i < 700; i++) {
+    const ang = rnd() * Math.PI * 2, rad = Math.sqrt(rnd()) * (rDisc - 2);
+    GRAIN.push({ x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad,
+                 s: 0.5 + rnd() * 1.5, tone: rnd() < 0.5 ? -1 : 1, a: 0.3 + rnd() * 0.6 });
+  }
+
+  const img = new Image();
+  let ready = false;
+  img.onload = () => { ready = true; boot(); };
+  img.onerror = () => { console.warn("moon image failed to load"); goToHome(); };
+  img.src = MOON_SRC;
+
+  function segAt(p) {
+    for (let i = 0; i < STAGES.length - 1; i++) {
+      if (p >= STAGES[i].at && p <= STAGES[i + 1].at) {
+        const span = (STAGES[i + 1].at - STAGES[i].at) || 1;
+        return { A: STAGES[i].filter, B: STAGES[i + 1].filter, t: (p - STAGES[i].at) / span };
+      }
+    }
+    const last = STAGES[STAGES.length - 1].filter;
+    return { A: last, B: last, t: 1 };
+  }
+
+  function paintMoon(context, filter) {
+    context.save();
+    context.filter = filter && filter !== "none" ? filter : "none";
+    context.drawImage(img, cx - R, cy - R, diam, diam);
+    context.restore();
+  }
+
+  function render(p) {
+    p = Math.max(0, Math.min(1, p));
+    pctEl.textContent = Math.round(p * 100) + "%";
+    if (!ready) return;
+
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    if (p <= 0) return;
+
+    const { A, B, t } = segAt(p);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, rDisc, 0, Math.PI * 2);
+    ctx.clip();
+
+    paintMoon(ctx, A);
+
+    const bx = left + diam * t;
+    octx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    octx.clearRect(0, 0, SIZE, SIZE);
+    paintMoon(octx, B);
+    octx.globalCompositeOperation = "destination-in";
+    const f = CONFIG.feather;
+    const mask = octx.createLinearGradient(bx - f, 0, bx + f, 0);
+    mask.addColorStop(0, "rgba(0,0,0,1)");
+    mask.addColorStop(1, "rgba(0,0,0,0)");
+    octx.fillStyle = mask;
+    octx.fillRect(0, 0, SIZE, SIZE);
+    octx.globalCompositeOperation = "source-over";
+    ctx.drawImage(off, 0, 0, SIZE, SIZE);
+
+    const gk = Math.max(0, 1 - p / CONFIG.grainUntil) * CONFIG.grainMax;
+    if (gk > 0.01) {
+      for (const g of GRAIN) {
+        ctx.beginPath();
+        ctx.fillStyle = g.tone > 0
+          ? "rgba(255,255,255," + (g.a * gk) + ")"
+          : "rgba(40,34,20," + (g.a * gk) + ")";
+        ctx.arc(g.x, g.y, g.s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  /* Block 2: play the leave animation, then open HomePage.html*/
+  let leaving = false;
+  function goToHome() {
+    if (leaving) return;   // only ever run once
+    leaving = true;
+    document.body.classList.add(LEAVE_CLASS);
+    setTimeout(() => { window.location.replace(GO_TO); }, LEAVE_MS);
+  }
+
+
+  let raf = null, current = 0;
+  window.Loader = {
+    set(p) { cancelAnimationFrame(raf); current = p; render(p); },
+    finish(done) {
+      cancelAnimationFrame(raf);
+      const start = current, t0 = performance.now(), dur = reduceMotion ? 200 : 700;
+      (function ease(now) {
+        const k = Math.min(1, (now - t0) / dur);
+        current = start + (1 - start) * k;
+        render(current);
+        if (k < 1) raf = requestAnimationFrame(ease);
+        else if (typeof done === "function") done();
+      })(t0);
+    },
+    replay() { runDemo(); },
+  };
+
+  function runDemo() {
+    cancelAnimationFrame(raf);
+    if (reduceMotion) { current = 1; render(1); goToHome(); return; }  /* ADDED: goToHome() */
+    const t0 = performance.now();
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / CONFIG.demoDuration);
+      current = 1 - Math.pow(1 - k, 2.2);
+      render(current);
+      if (k < 1) raf = requestAnimationFrame(step);
+      else goToHome();   /* ▼ ADDED (Block 3): reached 100% -> leave & redirect ▼ */
+    })(t0);
+  }
+
+  function boot() {
+    render(0);
+    (document.fonts ? document.fonts.ready : Promise.resolve())
+      .then(() => setTimeout(runDemo, 300));
+  }
+
+  document.body.addEventListener("click", runDemo);
+})();
+</script>
+</body>
+</html>
