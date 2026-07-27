@@ -3,40 +3,88 @@
 //    JSON files and fetch() the one you need instead.)
 const translations = {
   "en-GB": {
-    brand: "My Site", navHome: "Home", navAbout: "About",
+    brand: "My Site", navHome: "Home", navAbout: "Info",
     homeHeading: "Welcome to my site",
     homeIntro: "This page opened in your device's language automatically.",
     cta: "Get started",
-    aboutHeading: "About us",
-    aboutBody: "Notice the language you picked is still here on this page.",
-    label: "English (UK)"
+    label: "English (UK)",
+    // Info.html
+    roleStudent: "Student",
+    majorEEE: "Electrical and Electronic Engineering",
+    skillCircuitDesign: "Circuit Design",
+    skillProgramming: "Programming",
+    studiedOptics: "Optics",
+    studiedNetworks: "Networks",
+    courseworkNote: "coursework",
+    hobbySkiing: "Skiing",
+    hobbyTravelling: "Travelling",
+    hobbyPiano: "Piano",
+    hobbyGuitar: "Guitar",
+    hobbyPhotography: "Photography",
+    hobbyMixology: "Mixology"
   },
   "fr-FR": {
-    brand: "Mon site", navHome: "Accueil", navAbout: "À propos",
+    brand: "Mon site", navHome: "Accueil", navAbout: "Infos",
     homeHeading: "Bienvenue sur mon site",
     homeIntro: "Cette page s'est ouverte automatiquement dans la langue de votre appareil.",
     cta: "Commencer",
-    aboutHeading: "À propos de nous",
-    aboutBody: "Remarquez que la langue choisie est conservée sur cette page.",
-    label: "Français (FR)"
+    label: "Français (FR)",
+    // Info.html
+    roleStudent: "Étudiant",
+    majorEEE: "Génie électrique et électronique",
+    skillCircuitDesign: "Conception de circuits",
+    skillProgramming: "Programmation",
+    studiedOptics: "Optique",
+    studiedNetworks: "Réseaux",
+    courseworkNote: "cours suivis",
+    hobbySkiing: "Ski",
+    hobbyTravelling: "Voyages",
+    hobbyPiano: "Piano",
+    hobbyGuitar: "Guitare",
+    hobbyPhotography: "Photographie",
+    hobbyMixology: "Mixologie"
   },
   "zh-Hans": {
-    brand: "我的网站", navHome: "首页", navAbout: "关于",
+    brand: "我的网站", navHome: "首页", navAbout: "简介",
     homeHeading: "欢迎来到我的网站",
     homeIntro: "本页面已自动以您设备的语言显示。",
     cta: "开始使用",
-    aboutHeading: "关于我们",
-    aboutBody: "请注意，您所选择的语言在此页面上仍然保留。",
-    label: "简体中文"
+    label: "简体中文",
+    // Info.html
+    roleStudent: "学生",
+    majorEEE: "电气与电子工程",
+    skillCircuitDesign: "电路设计",
+    skillProgramming: "编程",
+    studiedOptics: "光学",
+    studiedNetworks: "网络",
+    courseworkNote: "选修课程",
+    hobbySkiing: "滑雪",
+    hobbyTravelling: "旅行",
+    hobbyPiano: "钢琴",
+    hobbyGuitar: "吉他",
+    hobbyPhotography: "摄影",
+    hobbyMixology: "调酒"
   },
   "zh-Hant": {
-    brand: "我的網站", navHome: "首頁", navAbout: "關於",
+    brand: "我的網站", navHome: "首頁", navAbout: "簡介",
     homeHeading: "歡迎來到我的網站",
     homeIntro: "本頁面已自動以您裝置的語言顯示。",
     cta: "開始使用",
-    aboutHeading: "關於我們",
-    aboutBody: "請注意，您所選擇的語言在此頁面上仍然保留。",
-    label: "繁體中文"
+    label: "繁體中文",
+    // Info.html
+    roleStudent: "學生",
+    majorEEE: "電機與電子工程",
+    skillCircuitDesign: "電路設計",
+    skillProgramming: "程式設計",
+    studiedOptics: "光學",
+    studiedNetworks: "網路",
+    courseworkNote: "選修課程",
+    hobbySkiing: "滑雪",
+    hobbyTravelling: "旅行",
+    hobbyPiano: "鋼琴",
+    hobbyGuitar: "吉他",
+    hobbyPhotography: "攝影",
+    hobbyMixology: "調酒"
   }
 };
 

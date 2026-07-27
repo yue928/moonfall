@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Info</title>
+<title data-language="navAbout">Info</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -255,7 +255,7 @@
 
     <!-- ==================== INFO ==================== -->
     <section class="info-col">
-      <h1 class="title">Info</h1>
+      <h1 class="title" data-language="navAbout">Info</h1>
       <p class="zh">好奇心驱动，永远在造点什么。</p>
 
       <div class="toggle" role="group" aria-label="Choose language">
@@ -278,19 +278,19 @@
 <div class="line">    <span class="t">int</span>     birth    = <span class="n">2004</span>;</div>
 <div class="line">    <span class="t">string</span>  mbti     = <span class="s">"ISTP"</span>;</div>
 <div class="line">    <span class="t">Place</span>   based_in = { <span class="s">"Nanchang"</span>, <span class="s">"Coventry"</span> };</div>
-<div class="line">    <span class="t">string</span>  title     = <span class="s">"Student"</span>;</div>
+<div class="line">    <span class="t">string</span>  title     = <span class="s">"<span data-language="roleStudent">Student</span>"</span>;</div>
 <div class="line"></div>
 <div class="line">    <span class="t">string</span>  school   = "University of Warwick";</div>
-<div class="line">    <span class="t">string</span>  major   = "Electrical and Electronic Engineering";</div>
+<div class="line">    <span class="t">string</span>  major   = <span class="s">"<span data-language="majorEEE">Electrical and Electronic Engineering</span>"</span>;</div>
 <div class="line">    <span class="t">Degree</span>  year   = { <span class="n">2022</span>, <span class="n">2027</span> };</div>
 <div class="line">    <span class="t">string</span>  email    = <span class="s" href="mailto:seaaamoooon@gmail.com">"seaaamoooon@gmail.com"</span>;</div>
 <div class="line"></div>
-<div class="line">    <span class="t">Skills</span>  core     = { <span class="s">"Circuit Design"</span>, <span class="s">"Programming"</span> };</div>
-<div class="line">    <span class="t">Skills</span>  studied  = { <span class="s">"Optics"</span>, <span class="s">"Networks"</span> };  <span class="c">// coursework</span></div>
+<div class="line">    <span class="t">Skills</span>  core     = { <span class="s">"<span data-language="skillCircuitDesign">Circuit Design</span>"</span>, <span class="s">"<span data-language="skillProgramming">Programming</span>"</span> };</div>
+<div class="line">    <span class="t">Skills</span>  studied  = { <span class="s">"<span data-language="studiedOptics">Optics</span>"</span>, <span class="s">"<span data-language="studiedNetworks">Networks</span>"</span> };  <span class="c">// <span data-language="courseworkNote">coursework</span></span></div>
 <div class="line">    <span class="t">Skills</span>  creative = { <span class="s">"AIGC"</span>, <span class="s">"Ps"</span>, <span class="s">"Pr"</span>, <span class="s">"Ai"</span> };</div>
 <div class="line"></div>
-<div class="line">    <span class="t">Hobbies</span> offline  = { <span class="s">"Skiing"</span>, <span class="s">"Travelling"</span>, <span class="s">"Piano"</span>,</div>
-<div class="line">                         <span class="s">"Guitar"</span>, <span class="s">"Photography"</span>, <span class="s">"Mixology"</span> };</div>
+<div class="line">    <span class="t">Hobbies</span> offline  = { <span class="s">"<span data-language="hobbySkiing">Skiing</span>"</span>, <span class="s">"<span data-language="hobbyTravelling">Travelling</span>"</span>, <span class="s">"<span data-language="hobbyPiano">Piano</span>"</span>,</div>
+<div class="line">                         <span class="s">"<span data-language="hobbyGuitar">Guitar</span>"</span>, <span class="s">"<span data-language="hobbyPhotography">Photography</span>"</span>, <span class="s">"<span data-language="hobbyMixology">Mixology</span>"</span> };</div>
 <div class="line">};<span class="cursor"></span></div>
         </div>
 
@@ -300,16 +300,16 @@
 <div class="line">    birth    = <span class="n">2004</span></div>
 <div class="line">    mbti     = <span class="s">"ISTP"</span></div>
 <div class="line">    based_in = [<span class="s">"Nanchang"</span>, <span class="s">"Coventry"</span>]</div>
-<div class="line">    role     = <span class="s">"Student"</span></div>
+<div class="line">    role     = <span class="s">"<span data-language="roleStudent">Student</span>"</span></div>
 <div class="line"></div>
 <div class="line">    education   = (<span class="s">"Warwick"</span>, <span class="n">2022</span>, <span class="n">2027</span>)</div>
 <div class="line">    email    = <span class="s" href="mailto:seaaamoooon@gmail.com">"seaaamoooon@gmail.com"</span></div>
 <div class="line"></div>
-<div class="line">    core     = [<span class="s">"Circuit Design"</span>, <span class="s">"Programming"</span>]</div>
-<div class="line">    studied  = [<span class="s">"Optics"</span>, <span class="s">"Networks"</span>]  <span class="c"># coursework</span></div>
+<div class="line">    core     = [<span class="s">"<span data-language="skillCircuitDesign">Circuit Design</span>"</span>, <span class="s">"<span data-language="skillProgramming">Programming</span>"</span>]</div>
+<div class="line">    studied  = [<span class="s">"<span data-language="studiedOptics">Optics</span>"</span>, <span class="s">"<span data-language="studiedNetworks">Networks</span>"</span>]  <span class="c"># <span data-language="courseworkNote">coursework</span></span></div>
 <div class="line">    creative = [<span class="s">"AIGC"</span>, <span class="s">"Ps"</span>, <span class="s">"Pr"</span>, <span class="s">"Ai"</span>]</div>
-<div class="line">    hobbies  = [<span class="s">"Skiing"</span>, <span class="s">"Travelling"</span>, <span class="s">"Piano"</span>,</div>
-<div class="line">                <span class="s">"Guitar"</span>, <span class="s">"Photography"</span>, <span class="s">"Mixology"</span>]<span class="cursor"></span></div>
+<div class="line">    hobbies  = [<span class="s">"<span data-language="hobbySkiing">Skiing</span>"</span>, <span class="s">"<span data-language="hobbyTravelling">Travelling</span>"</span>, <span class="s">"<span data-language="hobbyPiano">Piano</span>"</span>,</div>
+<div class="line">                <span class="s">"<span data-language="hobbyGuitar">Guitar</span>"</span>, <span class="s">"<span data-language="hobbyPhotography">Photography</span>"</span>, <span class="s">"<span data-language="hobbyMixology">Mixology</span>"</span>]<span class="cursor"></span></div>
         </div>
       </div>
     </section>
