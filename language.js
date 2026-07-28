@@ -20,6 +20,7 @@ const translations = {
     hobbyGuitar: "Guitar",
     hobbyPhotography: "Photography",
     hobbyMixology: "Mixology",
+
     // Info.html — struct/class field labels
     labelBirth: "birth",
     labelBasedIn: "based_in",
@@ -34,8 +35,20 @@ const translations = {
     labelOffline: "offline",
     labelRole: "role",
     labelEducation: "education",
-    labelHobbies: "hobbies"
+    labelHobbies: "hobbies",
+
+    // HomePage.html
+    back:"← Back",
+    info:"Info",
+    journey:"Journey",
+    thinking:"Thinking",
+    she:"She",
+    contact:"Contact",
+    comingSoon:"More coming soon.",
   },
+
+
+
   "fr-FR": {
     // Info.html — values
     name: "Arana",
@@ -54,6 +67,7 @@ const translations = {
     hobbyGuitar: "Guitare",
     hobbyPhotography: "Photographie",
     hobbyMixology: "Mixologie",
+
     // Info.html — struct/class field labels
     labelBirth: "naissance",
     labelBasedIn: "basé_à",
@@ -68,8 +82,20 @@ const translations = {
     labelOffline: "loisirs",
     labelRole: "rôle",
     labelEducation: "formation",
-    labelHobbies: "loisirs"
+    labelHobbies: "loisirs",
+
+    // HomePage.html
+    back:"← Retour",
+    info:"Infos",
+    journey:"Voyage",
+    thinking:"Réflexions",
+    she:"Elle",
+    contact:"Contact",
+    comingSoon:"Plus à venir.",
   },
+
+
+
   "zh-Hans": {
     // Info.html — values
     name: "月亮",
@@ -88,10 +114,11 @@ const translations = {
     hobbyGuitar: "吉他",
     hobbyPhotography: "摄影",
     hobbyMixology: "调酒",
+
     // Info.html — struct/class field labels
     labelBirth: "出生",
     labelBasedIn: "所在地",
-    labelTitle: "职位",
+    labelTitle: "角色",
     labelSchool: "学校",
     labelMajor: "专业",
     labelYear: "年份",
@@ -102,8 +129,20 @@ const translations = {
     labelOffline: "业余",
     labelRole: "角色",
     labelEducation: "教育",
-    labelHobbies: "爱好"
+    labelHobbies: "爱好",
+
+    // HomePage.html
+    back:"← 返回",
+    info:"关于",
+    journey:"旅程",
+    thinking:"思考",
+    she:"她",
+    contact:"联系",
+    comingSoon:"更多内容即将上线。",
   },
+
+
+
   "zh-Hant": {
     // Info.html — values
     name: "月亮",
@@ -122,10 +161,11 @@ const translations = {
     hobbyGuitar: "吉他",
     hobbyPhotography: "攝影",
     hobbyMixology: "調酒",
+
     // Info.html — struct/class field labels
     labelBirth: "出生",
     labelBasedIn: "所在地",
-    labelTitle: "職位",
+    labelTitle: "角色",
     labelSchool: "學校",
     labelMajor: "專業",
     labelYear: "年份",
@@ -136,7 +176,16 @@ const translations = {
     labelOffline: "業餘",
     labelRole: "角色",
     labelEducation: "教育",
-    labelHobbies: "愛好"
+    labelHobbies: "愛好",
+
+    // HomePage.html
+    back:"← 返回",
+    info:"關於",
+    journey:"旅程",
+    thinking:"思考",
+    she:"她",
+    contact:"聯絡",
+    comingSoon:"更多內容即將上線。",
   }
 };
 

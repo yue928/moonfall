@@ -7,8 +7,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BJCree&family=Gloria+Hallelujah&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=BJCree&family=Gloria+Hallelujah&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
 
 <style>
   :root{
@@ -112,7 +111,7 @@
   }
   h1.title .dot{ color:var(--copper); }
   .zh{
-    font-family:'Noto Serif SC', serif;
+    font-family:"BJCree", serif;
     color:var(--muted); font-size:16px; margin-top:12px; letter-spacing:0.04em;
   }
 
@@ -120,12 +119,12 @@
   .toggle{
     display:inline-flex; margin-top:24px; margin-bottom:14px;
     border:1px solid var(--line); border-radius:8px; overflow:hidden;
-    font-family:'JetBrains Mono',monospace;
+    font-family:"BJCree", serif;
   }
   .toggle button{
     appearance:none; border:0; cursor:pointer;
     background:transparent; color:var(--muted);
-    font-family:inherit; font-size:12.5px; letter-spacing:0.02em;
+    font-family:"BJCree", serif; font-size:12.5px; letter-spacing:0.02em;
     padding:8px 16px; transition:background .18s, color .18s;
   }
   .toggle button + button{ border-left:1px solid var(--line); }
@@ -151,7 +150,7 @@
     font-size:12px; color:var(--muted); letter-spacing:0.02em;
   }
   .lang-badge{
-    margin-left:auto; font-family:'JetBrains Mono',monospace;
+    margin-left:auto; font-family:"BJCree", serif;
     font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase;
     color:var(--copper); border:1px solid var(--line);
     padding:3px 8px; border-radius:5px;
@@ -188,21 +187,6 @@
     animation:blink 1.1s steps(2,start) infinite;
   }
   @keyframes blink{ 50%{ opacity:0; } }
-
-  /* contact footer */
-  .contact{
-    display:flex; flex-wrap:wrap; gap:10px; margin-top:18px;
-    font-family:'JetBrains Mono',monospace; font-size:12px;
-  }
-  .chip{
-    display:inline-flex; align-items:center; gap:7px;
-    border:1px solid var(--line); border-radius:20px;
-    padding:6px 13px; color:var(--ink); text-decoration:none;
-    transition:border-color .18s, color .18s;
-  }
-  .chip:hover{ border-color:var(--copper); color:var(--copper); }
-  .chip .k-mark{ color:var(--copper); }
-  .chip:focus-visible{ outline:2px solid var(--copper); outline-offset:2px; }
 
   /* ============ RESPONSIVE · phone ============ */
   @media (max-width:760px){
@@ -272,12 +256,12 @@
 
         <!-- C++ -->
         <div class="code" id="code-cpp">
-<div class="line"><span class="pp">#include</span> <span class="s">&lt;curiosity.h&gt;</span></div>
+<div class="line"><span class="pp">#include</span> <span class="s">&lt;introduction.h&gt;</span></div>
 <div class="line"></div>
 <div class="line"><span class="k">struct</span> <span class="f">Arana</span> {</div>
 <div class="line">    <span class="t">int</span>     <span data-language="labelBirth">birth</span>    = <span class="n">2004</span>;</div>
 <div class="line">    <span class="t">string</span>  mbti     = <span class="s">"ISTP"</span>;</div>
-<div class="line">    <span class="t">Place</span>   <span data-language="labelBasedIn">based_in</span> = { <span class="s">"Nanchang"</span>, <span class="s">"Coventry"</span> };</div>
+<div class="line">    <span class="t">Place</span>   <span data-language="labelBasedIn">based_in</span> = { <span class="s">"<span data-language="location1">Nanchang</span>"</span>, <span class="s">"<span data-language="location2">Coventry</span>"</span> };</div>
 <div class="line">    <span class="t">string</span>  <span data-language="labelTitle">title</span>     = <span class="s">"<span data-language="title">Student</span>"</span>;</div>
 <div class="line"></div>
 <div class="line">    <span class="t">string</span>  <span data-language="labelSchool">school</span>   = "University of Warwick";</div>
@@ -299,10 +283,10 @@
 <div class="line"><span class="k">class</span> <span class="f">Arana</span>:</div>
 <div class="line">    <span data-language="labelBirth">birth</span>    = <span class="n">2004</span></div>
 <div class="line">    mbti     = <span class="s">"ISTP"</span></div>
-<div class="line">    <span data-language="labelBasedIn">based_in</span> = [<span class="s">"Nanchang"</span>, <span class="s">"Coventry"</span>]</div>
+<div class="line">    <span data-language="labelBasedIn">based_in</span> = [<span class="s">"<span data-language="location1">Nanchang</span>"</span>, <span class="s">"<span data-language="location2">Coventry</span>"</span>]</div>
 <div class="line">    <span data-language="labelRole">role</span>     = <span class="s">"<span data-language="title">Student</span>"</span></div>
 <div class="line"></div>
-<div class="line">    <span data-language="labelEducation">education</span>   = (<span class="s">"Warwick"</span>, <span class="n">2022</span>, <span class="n">2027</span>)</div>
+<div class="line">    <span data-language="labelEducation">education</span>   = (<span class="s">"<span data-language="school">University of Warwick</span>"</span>, <span class="n">2022</span>, <span class="n">2027</span>)</div>
 <div class="line">    <span data-language="labelEmail">email</span>    = <span class="s" href="mailto:seaaamoooon@gmail.com">"seaaamoooon@gmail.com"</span></div>
 <div class="line"></div>
 <div class="line">    <span data-language="labelCore">core</span>     = [<span class="s">"<span data-language="skillCircuitDesign">Circuit Design</span>"</span>, <span class="s">"<span data-language="skillProgramming">Programming</span>"</span>]</div>
