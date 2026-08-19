@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-language="journey">Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=WindSong&display=swap" rel="stylesheet">
+
+
+<link href="https://fonts.googleapis.com/css2?family=Long+Cang&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../player.css">
+<style>
+html[lang="zh-Hans"]{
+  --display:'Long Cang', "Fraunces", Georgia, "Times New Roman", serif;
+  --ui:'Long Cang', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display:'Long Cang', 'Fraunces', Georgia, serif;
+  --font-body:'Long Cang', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html[lang="zh-Hant"]{
+  --display:'Iansui', "Fraunces", Georgia, "Times New Roman", serif;
+  --ui:'Iansui', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display:'Iansui', 'Fraunces', Georgia, serif;
+  --font-body:'Iansui', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+:root{
+  --paper:#272727;
+  --ink:#F7F7F7;
+  --ink-soft:#A8A29A;
+  --line:rgba(247,247,247,.14);
+  --copper:#E0965C;
+  --teal:#55B3A4;
+
+  --font-display:'Fraunces', Georgia, serif;
+  --font-body:system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+
+  --display:'WindSong', var(--font-display);
+  --ui:var(--font-body);
+  --ease:cubic-bezier(.4, 0, .2, 1);
+
+  --rail-w:clamp(220px, 22vw, 320px);
+  --gutter:clamp(20px, 4vw, 72px);
+  --gap:16px;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none;}
+img{display:block;width:100%;height:auto;}
+
+/* ===================== TOP BAR ===================== */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:40;
+  display:flex;align-items:flex-start;justify-content:space-between;
+  padding:clamp(20px,3vw,34px) clamp(22px,3.4vw,44px);
+}
+.mark{
+  font-family:var(--ui);font-weight:500;font-size:.72rem;
+  text-transform:uppercase;letter-spacing:.22em;
+  text-decoration:none;color:var(--ink);white-space:nowrap;
+  padding:6px 2px;
+}
+.brand-row{display:flex;flex-direction:column;align-items:flex-start;gap:6px;}
+.back-link{
+  font-family:var(--ui);font-size:1rem;font-weight:500;
+  text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;
+  transition:transform .2s var(--ease);
+}
+.back-link:hover{transform:translateX(-3px);}
+.topright{display:flex;gap:clamp(16px,2.4vw,30px)}
+.top-link{
+  background:none;border:0;cursor:pointer;color:var(--ink);text-decoration:none;
+  font-family:var(--ui);font-size:.72rem;font-weight:500;
+  text-transform:uppercase;letter-spacing:.22em;
+  padding:6px 2px;position:relative;
+}
+.top-link::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:var(--ink);transform:scaleX(0);transform-origin:right;
+  transition:transform .5s var(--ease);
+}
+.top-link:hover::after{transform:scaleX(1);transform-origin:left}
+
+/* ---------- phone (matches HomePage breakpoint) ---------- */
+@media (max-width:640px){
+  .mark, .top-link{letter-spacing:.14em}
+}
+@media (max-width:480px){
+  .topbar{padding-left:18px;padding-right:18px;gap:12px}
+  .mark, .top-link{letter-spacing:.08em;font-size:.66rem}
+}
+
+/* ===================== MASTHEAD ===================== */
+.masthead{
+  padding:clamp(96px,15vh,170px) var(--gutter) clamp(20px,4vw,40px);
+  max-width:60ch;
+}
+.masthead h1{
+  font-family:var(--display);font-weight:300;
+  font-size:clamp(40px,8vw,76px);line-height:1.02;margin:0 0 .35em;
+}
+.masthead p{margin:0;color:var(--ink-soft);font-size:clamp(15px,2vw,17px);max-width:42ch;}
+
+/* ===================== LAYOUT ===================== */
+.layout{
+  display:grid;
+  grid-template-columns:var(--rail-w) 1fr;
+  gap:var(--gutter);
+  padding:0 var(--gutter) 120px;
+  align-items:start;
+}
+.rail{
+  position:sticky;
+  top:100px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+}
+
+/* ===================== GLOBE (nav) ===================== */
+.globe-wrap{
+  position:relative;
+  width:100%;
+  aspect-ratio:1/1;
+  border-radius:50%;
+  overflow:hidden;
+  cursor:grab;
+  touch-action:none;
+  box-shadow:
+    0 0 0 1px rgba(85,179,164,.28),
+    0 0 32px -6px rgba(85,179,164,.35),
+    0 20px 44px -16px rgba(0,0,0,.6);
+}
+.globe-wrap.dragging{cursor:grabbing;}
+.globe-wrap canvas{
+  display:block;width:100%;height:100%;
+}
+
+.globe-vignette{
+  position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle closest-side,
+    rgba(39,39,39,0) 0%,
+    rgba(39,39,39,0) 78%,
+    rgba(39,39,39,.65) 92%,
+    var(--paper) 100%);
+}
+.globe-tip{
+  position:fixed;z-index:41;pointer-events:none;
+  background:var(--ink);color:var(--paper);
+  font-family:var(--font-display);font-size:14px;line-height:1;
+  padding:6px 11px;border-radius:3px;white-space:nowrap;
+  transform:translate(-50%,-135%);
+  opacity:0;transition:opacity .15s ease;
+}
+.globe-tip.show{opacity:1;}
+.globe-caption{
+  font-family:var(--font-mono);
+  font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-soft);text-align:center;margin:0;
+}
+.show-all-btn{
+  background:none;cursor:pointer;color:var(--ink-soft);
+  font-family:var(--ui);font-size:.68rem;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid var(--line);padding:7px 14px;border-radius:2px;
+  opacity:0;pointer-events:none;transform:translateY(-4px);
+  transition:opacity .25s var(--ease), transform .25s var(--ease), color .2s, border-color .2s;
+}
+.show-all-btn.visible{opacity:1;pointer-events:auto;transform:translateY(0);}
+.show-all-btn:hover{color:var(--ink);border-color:var(--ink);}
+
+/* ===================== CATEGORY SECTIONS ===================== */
+.stream{min-width:0;}
+.cat{
+  padding-top:8px;
+  margin-bottom:clamp(56px,9vw,104px);
+  scroll-margin-top:100px; 
+}
+.cat-head{max-width:min(880px,86%);margin-bottom:28px;}
+.cat-head .eyebrow{
+  font-family:var(--font-mono);
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--teal);display:block;margin-bottom:10px;
+}
+.cat-head h2{
+  font-family:var(--display);font-weight:400;
+  font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 .5em;
+}
+.cat-head p{margin:0;color:var(--ink-soft);font-size:16px;white-space:pre-line}
+
+.masonry{columns:3;column-gap:var(--gap);}
+.masonry figure{
+  break-inside:avoid;margin:0 0 var(--gap);
+  cursor:zoom-in;overflow:hidden;
+  background:rgba(247,247,247,.04);
+}
+.masonry img{transition:opacity .5s ease, transform .5s ease;}
+.masonry figure:hover img{transform:scale(1.02);}
+
+/* ===================== LIGHTBOX ===================== */
+.lightbox{
+  position:fixed;inset:0;z-index:100;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(22,20,16,.94);padding:5vh 5vw;
+}
+.lightbox.open{display:flex;}
+.lightbox img{max-width:100%;max-height:90vh;width:auto;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.4);}
+.lb-btn{
+  position:absolute;background:none;border:none;
+  color:var(--paper);font-family:var(--font-display);
+  cursor:pointer;opacity:.7;transition:opacity .2s;line-height:1;
+}
+.lb-btn:hover{opacity:1;}
+.lb-close{top:24px;right:28px;font-size:30px;}
+.lb-prev,.lb-next{top:50%;transform:translateY(-50%);font-size:46px;padding:12px;}
+.lb-prev{left:12px;}
+.lb-next{right:12px;}
+.lb-cap{
+  position:absolute;bottom:22px;left:0;right:0;
+  text-align:center;color:var(--paper);
+  font-size:13px;letter-spacing:.02em;opacity:.75;
+}
+
+/* ===================== LANGUAGE BAR (menu opens upward) ===================== */
+.lang-bar{
+  position:fixed;left:clamp(22px,3.4vw,44px);bottom:clamp(20px,3vw,34px);z-index:40;
+  display:flex;flex-direction:column;align-items:flex-start;
+  opacity:0;transition:opacity .9s var(--ease);transition-delay:.4s;
+}
+body.ready .lang-bar{opacity:1}
+
+/* FIX: give the menu real layout AND restore [hidden] hiding
+   (display:flex would otherwise beat the browser's hidden rule) */
+.lang-menu{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;}
+.lang-menu[hidden]{display:none;}
+
+.lang-link{
+  background:none;border:0;cursor:pointer;color:var(--ink);
+  font-family:var(--ui);font-size:.72rem;font-weight:500;letter-spacing:.1em;
+  padding:4px 1px;position:relative;opacity:.45;
+  transition:opacity .3s var(--ease);
+}
+.lang-link:hover{opacity:.85}
+.lang-link.current{opacity:1}
+.lang-link.current::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ink);
+}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;gap:0;}
+  .rail{
+    position:relative;top:auto;z-index:30;
+    width:min(280px, 70vw);
+    margin:0 auto 32px;
+    padding:12px 0 20px;
+  }
+  .masonry{columns:2;}
+}
+@media (max-width:560px){
+  .masonry{columns:1;}
+  .topright{gap:18px;}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  *{transition-duration:.001s !important;}
+}
+
+a:focus-visible, button:focus-visible, figure:focus-visible{
+  outline:2px solid var(--copper);outline-offset:3px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===================== TOP BAR ===================== -->
+<header class="topbar">
+  <div class="brand-row">
+    <button class="mark" id="yueToggle"><span data-language="name1">YUE</span></button>
+    <a href="./HomePage.html" class="back-link" aria-label="Back to home">&larr;</a>
+  </div>
+  <nav class="topright">
+    <a href="./Info.html" class="top-link" data-language="info">Info</a>
+    <a href="./contact.html" class="top-link" data-language="contact">Contact</a>
+  </nav>
+</header>
+
+<!-- ===================== MASTHEAD ===================== -->
+<div class="masthead">
+  <h1 data-language="journey">Journey</h1>
+</div>
+
+<!-- ===================== LAYOUT ===================== -->
+<div class="layout">
+
+  <aside class="rail" aria-label="Places visited">
+    <div class="globe-wrap" id="globeWrap">
+      <canvas id="globeCanvas"></canvas>
+      <div class="globe-vignette" aria-hidden="true"></div>
+    </div>
+    <button class="show-all-btn" id="showAllBtn" type="button" data-language="journey.globe.showAll">Show all</button>
+    <p class="globe-caption" data-language="journey.globe.caption">Drag to rotate · scroll to zoom</p>
+  </aside>
+  <div class="globe-tip" id="globeTip" aria-hidden="true"></div>
+
+  <main class="stream" id="stream">
+    <!-- Photo sets are loaded at runtime from ./journey-photos.html (see
+         loadPhotos() in the script below) so this file stays short. -->
+  </main>
+</div>
+
+<!-- ===================== LIGHTBOX ===================== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="lb-btn lb-close" aria-label="Close">&times;</button>
+  <button class="lb-btn lb-prev"  aria-label="Previous">&lsaquo;</button>
+  <img id="lb-img" src="" alt="">
+  <button class="lb-btn lb-next"  aria-label="Next">&rsaquo;</button>
+  <div class="lb-cap" id="lb-cap"></div>
+</div>
+
+<script>
+/* ---------- Reveal page (adds the .ready class your fade-ins wait for) ---------- */
+document.body.classList.add('ready');
+
+/* ---------- Load the photo sections from journey-photos.html, then boot everything
+   that depends on them (the globe's click-to-filter targets and the lightbox both
+   query the DOM for .cat / .masonry figure img, so they have to wait for this). ---------- */
+function loadPhotos(){
+  return fetch('./journey-photos.html')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(html => {
+      document.getElementById('stream').innerHTML = html;
+      // the country cards just landed in the DOM *after* language.js's own
+      // DOMContentLoaded pass already ran, so its [data-language] elements
+      // were never translated — re-apply the active language now that they exist
+      if (typeof setLanguage === "function"){
+        var active = (window.getSavedLanguage && getSavedLanguage())
+                  || (window.detectLanguage && detectLanguage())
+                  || "en-GB";
+        setLanguage(active);
+      }
+    })
+    .catch(err => {
+      console.error('Failed to load journey-photos.html', err);
+      document.getElementById('stream').innerHTML =
+        '<p style="padding:40px 0;color:var(--ink-soft)">Photos unavailable — serve this site over http(s) (e.g. <code>python3 -m http.server</code>) so journey-photos.html can load.</p>';
+    });
+}
+loadPhotos().then(initPage);
+
+function initPage(){
+
+/* ---------- Globe nav: rotatable/zoomable 3D-look globe, the only way to jump to a country's set ---------- */
+(function(){
+  "use strict";
+
+  /* 
+       - lat  latitude  — north/south position, -90 (south pole) to 90 (north pole), 0 = equator
+       - lon  longitude — east/west position,  -180 to 180, 0 = the prime meridian (through Greenwich)
+     Together (lat, lon) is just "where on the sphere" — project() below turns
+     that pair into a 3D point and then a 2D screen position each frame. */
+  const POINTS = [
+    { country:"United Kingdom", name:"United Kingdom", id:"uk",          lat:54.5000, lon: -3.0000 },
+    { country:"Spain",          name:"Spain",          id:"spain",       lat:40.2000, lon: -3.7000 },
+    { country:"France",         name:"France",         id:"france",      lat:47.0000, lon:  2.4000 },
+    { country:"Switzerland",    name:"Switzerland",    id:"switzerland", lat:46.9000, lon:  8.3000 },
+    { country:"Turkey",         name:"Turkey",         id:"turkey",      lat:41.0082, lon: 28.9784 }, // Istanbul
+
+    // China — five separate pins/sets sharing one country outline
+    { country:"China", name:"Jiangxi, China",   id:"jiangxi",  lat:28.6820, lon:115.8579 }, // Nanchang
+    { country:"China", name:"Shanghai, China",  id:"shanghai", lat:31.2304, lon:121.4737 },
+    { country:"China", name:"Beijing, China",   id:"beijing",  lat:39.9042, lon:116.4074 },
+    { country:"China", name:"Xinjiang, China",  id:"xinjiang", lat:43.7930, lon: 87.6177 }, // Urumqi
+    { country:"China", name:"Sichuan, China",   id:"sichuan",  lat:30.5728, lon:104.0668 }, // Chengdu
+
+    { country:null,          name:"Hong Kong",   id:"hongkong",    lat:22.3193, lon:114.1694 },
+    { country:"Morocco",     name:"Morocco",     id:"morocco",     lat:31.6300, lon: -7.9800 }, // Marrakech
+    { country:"Egypt",       name:"Egypt",       id:"egypt",       lat:30.0444, lon: 31.2357 }, // Cairo
+    { country:"Iceland",     name:"Iceland",     id:"iceland",     lat:64.1466, lon:-21.9426 }, // Reykjavik
+    { country:"Italy",       name:"Italy",       id:"italy",       lat:41.9028, lon: 12.4964 }, // Rome
+    { country:"Netherlands", name:"Netherlands", id:"netherlands", lat:52.3676, lon:  4.9041 }, // Amsterdam
+    { country:"Greece",      name:"Greece",      id:"greece",      lat:37.9838, lon: 23.7275 }  // Athens
+  ];
+  // country names (from the geojson) that should render as "visited" green
+  const VISITED_COUNTRY_NAMES = new Set(POINTS.map(p => p.country).filter(Boolean));
+
+  const wrap   = document.getElementById('globeWrap');
+  const canvas = document.getElementById('globeCanvas');
+  const tip    = document.getElementById('globeTip');
+  const showAllBtn = document.getElementById('showAllBtn');
+  if (!wrap || !canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  const sections = [...document.querySelectorAll('.cat')];
+  let currentFilter = null;
+
+  function selectCountry(id){
+    currentFilter = id;
+    sections.forEach(sec => { sec.style.display = (sec.id === id) ? '' : 'none'; });
+    showAllBtn.classList.add('visible');
+    const target = document.getElementById(id);
+    if (target) target.scrollIntoView({ behavior:'smooth', block:'start' });
+    scheduleDraw();
+  }
+  function clearFilter(){
+    currentFilter = null;
+    sections.forEach(sec => { sec.style.display = ''; });
+    showAllBtn.classList.remove('visible');
+    scheduleDraw();
+  }
+  showAllBtn.addEventListener('click', clearFilter);
+
+  /* ---- rotation / zoom state ---- */
+  // Initial view: centred near lon 3°E, lat 48°N (western Europe) so the original
+  // four countries load fully visible and in correct left-right order, instead of
+  // sitting right at the sphere's edge like the old -0.35/0.32 defaults did.
+  let rotY = 1.518, rotX = 0.838, zoom = 1;
+  const MIN_ZOOM = 1, MAX_ZOOM = 2.4;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  // Places (lon, lat) on the sphere, rotates it by the current drag angles
+  // (rotY/rotX), and returns a 3D point. x/y (scaled by the globe's on-screen
+  // radius) become the 2D screen position; z tells us front/back — z > 0 means
+  // this point is facing the viewer right now, z < 0 means it's round the back.
+  function project(lon, lat){
+    const l = lon * Math.PI / 180, p = lat * Math.PI / 180;
+    const x = Math.cos(p) * Math.cos(l);
+    const y = Math.sin(p);
+    const z = Math.cos(p) * Math.sin(l);
+    const x1 = x * Math.cos(rotY) - z * Math.sin(rotY);
+    const z1 = x * Math.sin(rotY) + z * Math.cos(rotY);
+    const y1 = y;
+    const y2 = y1 * Math.cos(rotX) - z1 * Math.sin(rotX);
+    const z2 = y1 * Math.sin(rotX) + z1 * Math.cos(rotX);
+    // x1 comes out mirrored (increasing longitude moves left instead of right —
+    // e.g. France would land left of the UK instead of right of it), so flip it
+    // here once rather than at every place x is used below.
+    return { x:-x1, y:y2, z:z2 };
+  }
+
+  let countries = null;
+  let pointsScreen = []; // rebuilt each draw(): on-screen position of every visible point, for hit-testing
+  let hoveredId = null;
+
+  function resizeCanvas(){
+    const cssW = wrap.clientWidth, cssH = wrap.clientHeight;
+    if (!cssW || !cssH) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width  = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    canvas.style.width  = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    scheduleDraw();
+  }
+
+  function draw(){
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    if (!countries) return;
+
+    const cx = w / 2, cy = h / 2;
+    const R = Math.min(cx, cy) * zoom;
+
+    /* sea */
+    const sea = ctx.createRadialGradient(cx - R*0.3, cy - R*0.35, R*0.1, cx, cy, R);
+    sea.addColorStop(0,   '#eaf6fb');
+    sea.addColorStop(0.55,'#cfe9f5');
+    sea.addColorStop(1,   '#a8d3e3');
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.fillStyle = sea; ctx.fill();
+
+    /* land */
+    ctx.lineWidth = Math.max(0.5, R * 0.0016);
+    ctx.strokeStyle = 'rgba(48,66,38,.4)';
+
+    for (const feat of countries.features){
+      const visited = VISITED_COUNTRY_NAMES.has(feat.properties.name);
+      const polys = feat.geometry.type === 'Polygon'
+        ? [feat.geometry.coordinates]
+        : feat.geometry.coordinates;
+
+      for (const poly of polys){
+        const path = new Path2D();
+        let any = false;
+
+        for (const ring of poly){
+          const pts = ring.map(([lon, lat]) => project(lon, lat));
+          if (pts.some(p => p.z < -0.05)) continue;
+          any = true;
+          pts.forEach((p, i) => {
+            const sx = cx + p.x * R, sy = cy - p.y * R;
+            if (i === 0) path.moveTo(sx, sy); else path.lineTo(sx, sy);
+          });
+          path.closePath();
+        }
+        if (!any) continue;
+
+        ctx.fillStyle = visited ? '#a6d488' : '#d3ecc6';
+        ctx.fill(path);
+        ctx.stroke(path);
+      }
+    }
+
+    /* visited-place markers — also the hit-test targets (a country can carry
+       several, e.g. China, so hovering/clicking is done per-dot rather than
+       per-country-shape) */
+    pointsScreen = [];
+    const hitR = Math.max(10, R * 0.05); // generous-ish tap/hover radius, in screen px
+
+    for (const pt of POINTS){
+      const p = project(pt.lon, pt.lat);
+      if (p.z <= 0.05) continue;
+      const sx = cx + p.x * R, sy = cy - p.y * R;
+      pointsScreen.push({ id: pt.id, name: pt.name, sx, sy, r: hitR });
+
+      const isHover = hoveredId === pt.id;
+      ctx.beginPath();
+      ctx.arc(sx, sy, isHover ? R*0.028 : R*0.02, 0, Math.PI*2);
+      ctx.fillStyle = '#E0965C';
+      ctx.fill();
+      ctx.lineWidth = Math.max(1, R*0.006);
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      if (currentFilter === pt.id){
+        ctx.beginPath();
+        ctx.arc(sx, sy, R*0.045, 0, Math.PI*2);
+        ctx.strokeStyle = 'rgba(224,150,92,.55)';
+        ctx.lineWidth = Math.max(1, R*0.005);
+        ctx.stroke();
+      }
+    }
+
+    /* limb shading, for a spherical feel */
+    const shade = ctx.createRadialGradient(cx, cy, R*0.6, cx, cy, R);
+    shade.addColorStop(0, 'rgba(15,25,10,0)');
+    shade.addColorStop(1, 'rgba(15,25,10,.3)');
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.fillStyle = shade; ctx.fill();
+  }
+
+  let drawScheduled = false;
+  function scheduleDraw(){
+    if (drawScheduled) return;
+    drawScheduled = true;
+    requestAnimationFrame(() => { drawScheduled = false; draw(); });
+  }
+
+  function toCanvasCoords(clientX, clientY){
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left) * (canvas.width  / rect.width),
+      y: (clientY - rect.top)  * (canvas.height / rect.height)
+    };
+  }
+  function hitTest(clientX, clientY){
+    const { x, y } = toCanvasCoords(clientX, clientY);
+    let best = null, bestDist = Infinity;
+    for (const pt of pointsScreen){
+      const d = Math.hypot(x - pt.sx, y - pt.sy);
+      if (d <= pt.r && d < bestDist){ best = pt; bestDist = d; }
+    }
+    return best;
+  }
+
+  function showTip(text, clientX, clientY){
+    tip.textContent = text;
+    tip.style.left = clientX + 'px';
+    tip.style.top  = clientY + 'px';
+    tip.classList.add('show');
+  }
+  function hideTip(){ tip.classList.remove('show'); }
+
+  /* ---- pointer interaction: drag to rotate, wheel/pinch to zoom, tap/click to select ---- */
+  const activePointers = new Map();
+  let dragging = false, moved = false, lastX = 0, lastY = 0;
+  let pinchStartDist = null, pinchStartZoom = 1;
+
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (activePointers.size === 2){
+      const pts = [...activePointers.values()];
+      pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      pinchStartZoom = zoom;
+      dragging = false;
+    } else if (activePointers.size === 1){
+      dragging = true; moved = false;
+      lastX = e.clientX; lastY = e.clientY;
+      wrap.classList.add('dragging');
+    }
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+
+    if (activePointers.size === 2 && pinchStartDist){
+      const pts = [...activePointers.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      zoom = clamp(pinchStartZoom * (dist / pinchStartDist), MIN_ZOOM, MAX_ZOOM);
+      scheduleDraw();
+      return;
+    }
+
+    if (dragging){
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      rotY += dx * 0.005;
+      rotX = clamp(rotX - dy * 0.005, -1.3, 1.3);
+      lastX = e.clientX; lastY = e.clientY;
+      hideTip();
+      scheduleDraw();
+    } else {
+      const hit = hitTest(e.clientX, e.clientY);
+      if (hit){
+        if (hoveredId !== hit.id){ hoveredId = hit.id; scheduleDraw(); }
+        showTip(hit.name, e.clientX, e.clientY);
+        wrap.style.cursor = 'pointer';
+      } else {
+        if (hoveredId !== null){ hoveredId = null; scheduleDraw(); }
+        hideTip();
+        wrap.style.cursor = 'grab';
+      }
+    }
+  });
+
+  function endPointer(e){
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) pinchStartDist = null;
+    if (dragging && activePointers.size === 0){
+      dragging = false;
+      wrap.classList.remove('dragging');
+      if (!moved){
+        const hit = hitTest(e.clientX, e.clientY);
+        if (hit){ selectCountry(hit.id); showTip(hit.name, e.clientX, e.clientY); }
+        else { clearFilter(); hideTip(); }
+      }
+    }
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('pointerleave', () => { if (!dragging) hideTip(); });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoom = clamp(zoom * (1 - e.deltaY * 0.0012), MIN_ZOOM, MAX_ZOOM);
+    scheduleDraw();
+  }, { passive:false });
+
+  new ResizeObserver(resizeCanvas).observe(wrap);
+
+  fetch('../data/countries-110m.geojson')
+    .then(r => r.json())
+    .then(data => { countries = data; resizeCanvas(); draw(); })
+    .catch(() => {
+      wrap.innerHTML = '';
+      wrap.style.display = 'flex';
+      wrap.style.alignItems = 'center';
+      wrap.style.justifyContent = 'center';
+      const msg = document.createElement('p');
+      msg.style.cssText = 'font-size:11px;color:var(--ink-soft);text-align:center;padding:0 16px;';
+      msg.textContent = 'Globe unavailable — serve this site over http(s) to load map data.';
+      wrap.appendChild(msg);
+    });
+})();
+
+/* ---------- Lightbox (zoom) ---------- */
+const figures = [...document.querySelectorAll('.masonry figure img')];
+const lb    = document.getElementById('lightbox');
+const lbImg = document.getElementById('lb-img');
+const lbCap = document.getElementById('lb-cap');
+let current = 0;
+
+function openLb(i){
+  current = i;
+  const img = figures[current];
+  lbImg.src = img.src;          /* point this at a larger file if you keep hi-res versions */
+  lbImg.alt = img.alt || '';
+  lbCap.textContent = img.alt || '';
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLb(){
+  lb.classList.remove('open');
+  document.body.style.overflow = '';
+}
+function step(dir){
+  current = (current + dir + figures.length) % figures.length;
+  openLb(current);
+}
+
+figures.forEach((img, i) => {
+  img.parentElement.setAttribute('tabindex', '0');
+  img.parentElement.addEventListener('click', () => openLb(i));
+  img.parentElement.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(i); }
+  });
+});
+
+lb.querySelector('.lb-close').addEventListener('click', closeLb);
+lb.querySelector('.lb-prev').addEventListener('click', e => { e.stopPropagation(); step(-1); });
+lb.querySelector('.lb-next').addEventListener('click', e => { e.stopPropagation(); step(1); });
+lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+
+document.addEventListener('keydown', e => {
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape')     closeLb();
+  if (e.key === 'ArrowLeft')  step(-1);
+  if (e.key === 'ArrowRight') step(1);
+});
+
+} // end initPage()
+</script>
+
+<!-- ===================== LANGUAGE SWITCHER (menu opens upward) ===================== -->
+<nav class="lang-bar" aria-label="language">
+  <div class="lang-menu" id="langMenu" hidden>
+    <button class="lang-link current" data-lang="en-GB">English</button>
+    <button class="lang-link" data-lang="fr-FR">Français</button>
+    <button class="lang-link" data-lang="zh-Hans">简体中文</button>
+    <button class="lang-link" data-lang="zh-Hant">繁體中文</button>
+  </div>
+  <button class="lang-link" id="langToggle" data-language="language" aria-expanded="false">Language</button>
+</nav>
+
+<!-- site-wide translator: all translations live in language.js -->
+<script src="../language.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var toggle = document.getElementById("langToggle");
+  var menu   = document.getElementById("langMenu");
+
+  function markCurrent(code){
+    document.querySelectorAll(".lang-menu .lang-link[data-lang]").forEach(function(btn){
+      btn.classList.toggle("current", btn.getAttribute("data-lang") === code);
+    });
+  }
+
+  toggle.addEventListener("click", function(){
+    var willOpen = menu.hidden;
+    menu.hidden = !willOpen;
+    toggle.setAttribute("aria-expanded", String(willOpen));
+  });
+
+  menu.querySelectorAll(".lang-link[data-lang]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var code = btn.getAttribute("data-lang");
+      if (typeof setLanguage === "function") setLanguage(code);
+      markCurrent(code);
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  document.addEventListener("click", function(e){
+    if (!e.target.closest(".lang-bar") && !menu.hidden){
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", function(){
+    var active = (window.getSavedLanguage && getSavedLanguage())
+              || (window.detectLanguage && detectLanguage())
+              || "en-GB";
+    markCurrent(active);
+  });
+})();
+</script>
+
+<script src="../player.js"></script>
+</body>
+</html>

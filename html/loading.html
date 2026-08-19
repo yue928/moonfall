@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Gloria+Hallelujah&display=swap" rel="stylesheet">
 
 <style>
-  :root { --paper: #FFFFF0; --ink: #211f1a; }
+  :root { --paper: #272727; --ink: #F7F7F7; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
 
@@ -108,13 +108,13 @@
   };
 
   // where to go and how to leave
-  const GO_TO      = "HomePage.html";   // page to open when loading finishes
+  const GO_TO      = "./HomePage.html";   // page to open when loading finishes
   const LEAVE_CLASS = "leave-fade";  // "leave-fade" | "leave-up" | "leave-up-fade"
   const LEAVE_MS    = 800;              // must match the 0.8s in the CSS above
 
 
   // The moon texture. Swap MOON_SRC for any square image URL/path.
-  const MOON_SRC = "moon.jpg";
+  const MOON_SRC = "../photo/moon.jpg";
   /* ================= end of edit block ================================= */
 
 
@@ -216,13 +216,21 @@
     ctx.restore();
   }
 
-  /* Block 2: play the leave animation, then open HomePage.html*/
+  /* Block 2: play the leave animation, then open HomePage.html.
+     Whatever triggers this (the demo finishing, a load error, or the
+     reduced-motion instant-skip below) the loading screen still stays up
+     for at least MIN_SHOW_MS from page load, so it's never a flash. */
+  const PAGE_START = performance.now();
+  const MIN_SHOW_MS = 5000;
   let leaving = false;
   function goToHome() {
     if (leaving) return;   // only ever run once
     leaving = true;
-    document.body.classList.add(LEAVE_CLASS);
-    setTimeout(() => { window.location.replace(GO_TO); }, LEAVE_MS);
+    const wait = Math.max(0, MIN_SHOW_MS - (performance.now() - PAGE_START));
+    setTimeout(() => {
+      document.body.classList.add(LEAVE_CLASS);
+      setTimeout(() => { window.location.replace(GO_TO); }, LEAVE_MS);
+    }, wait);
   }
 
 

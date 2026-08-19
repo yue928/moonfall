@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-language="name1">YUE</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=WindSong&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Long+Cang&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../player.css">
+
+
+<style>
+html[lang="zh-Hans"]{
+  --display:'Long Cang', "Fraunces", Georgia, "Times New Roman", serif;
+  --ui:'Long Cang', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display:'Long Cang', 'Fraunces', Georgia, serif;
+  --font-body:'Long Cang', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html[lang="zh-Hant"]{
+  --display:'Iansui', "Fraunces", Georgia, "Times New Roman", serif;
+  --ui:'Iansui', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display:'Iansui', 'Fraunces', Georgia, serif;
+  --font-body:'Iansui', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+  :root{
+    --paper:#272727;        /* charcoal canvas */
+    --ink:#F7F7F7;          /* near-white */
+    --hair:#F7F7F71f;
+    --wave-blue:#5FB4E8;
+    --wave-glow:rgba(95,180,232,.55);
+    --wave-glow-soft:rgba(95,180,232,.22);
+    --wave-blue-dark:#2E6FA0;
+    --wave-blue-dark-glow:rgba(46,111,160,.6);
+    --mono:'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Code', monospace;
+    --ease:cubic-bezier(.16,1,.3,1);
+    --display:"WindSong", "Fraunces", Georgia, "Times New Roman", serif;
+    --ui:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--ui);
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:40;
+    display:flex;align-items:flex-start;justify-content:space-between;
+    gap:20px;
+    padding:clamp(20px,3vw,34px) clamp(22px,3.4vw,44px);
+  }
+  .mark{
+    background:none;border:0;cursor:pointer;
+    font-family:var(--ui); font-weight:500; font-size:.72rem;
+    text-transform:uppercase; letter-spacing:.22em;
+    text-decoration:none; color:var(--ink); white-space:nowrap;
+    padding:6px 2px;
+    transition:opacity .25s var(--ease);
+  }
+  .mark:hover{opacity:.7}
+  .topright{display:flex;gap:clamp(16px,2.4vw,30px)}
+  .top-link{
+    background:none;border:0;cursor:pointer;color:var(--ink);text-decoration:none;
+    font-family:var(--ui);font-size:.72rem;font-weight:500;
+    text-transform:uppercase;letter-spacing:.22em;white-space:nowrap;
+    padding:6px 2px;position:relative;
+  }
+  .top-link::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+    background:var(--ink);transform:scaleX(0);transform-origin:right;
+    transition:transform .5s var(--ease);
+  }
+  .top-link:hover::after{transform:scaleX(1);transform-origin:left}
+
+  /* ---------- center stage: nav left, moon right ---------- */
+  .stage{
+    position:fixed;inset:0;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 clamp(22px,6vw,90px);
+  }
+
+  /* left-middle navigation (big font) */
+  .main-nav{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  .nav-item{
+    position:relative;
+    font-family:var(--display);font-weight:300;
+    font-size:clamp(2rem,6.6vw,3.6rem);line-height:1.06;letter-spacing:-.01em;
+    text-decoration:none;color:var(--ink);
+    padding:.06em .28em;border-radius:8px;
+    opacity:0;
+    transition:opacity .5s var(--ease);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .nav-item:hover,.nav-item:focus-visible{outline:none}
+  body.ready .nav-item{opacity:1}
+  body.ready .nav-item:nth-child(1){transition-delay:.10s}
+  body.ready .nav-item:nth-child(2){transition-delay:.18s}
+  body.ready .nav-item:nth-child(3){transition-delay:.26s}
+  body.ready .nav-item:nth-child(4){transition-delay:.34s}
+
+  /* ---------- each title is made of individual strokes: scattered, blurred,
+     unrotated ink that converges into the word as the page settles ---------- */
+  .stroke-char{
+    display:inline-block;
+    opacity:0;filter:blur(7px);
+    transform:
+      translate(var(--tx,0),var(--ty,0))
+      rotate(var(--rot,0))
+      scale(1.5);
+    transition:opacity .6s var(--ease),filter .7s var(--ease),transform .85s var(--ease);
+    transition-delay:calc(var(--i,0) * 45ms);
+  }
+  body.ready .nav-item .stroke-char{
+    opacity:1;filter:blur(0);
+    transform:translate(0,0) rotate(0) scale(1);
+  }
+
+  /* ---------- Chinese titles: the real glyph as the browser itself paints
+     it (rendered to a canvas, then cut into connected pieces of actual ink)
+     scattered individually, then converging back into the character — this
+     guarantees a match with the site's real Long Cang / Iansui rendering ---------- */
+  .stroke-hanzi{display:inline-block;width:.92em;height:.92em;vertical-align:-.1em}
+  .stroke-hanzi-stage{display:block;position:relative;width:100%;height:100%}
+  .stroke-path{
+    position:absolute;
+    opacity:0;filter:blur(10px);
+    transform:translate(var(--tx,0),var(--ty,0)) rotate(var(--rot,0));
+    transition:opacity .5s var(--ease),filter .6s var(--ease),transform .8s var(--ease);
+    transition-delay:calc(var(--i,0) * 55ms);
+  }
+  .stroke-hanzi.hanzi-in .stroke-path{
+    opacity:1;filter:blur(0);
+    transform:translate(0,0) rotate(0);
+  }
+
+  /* ---------- hover / long-press reveal: each word gets its own blue "signature" ---------- */
+  .nav-label{transition:text-shadow .5s var(--ease)}
+  .nav-item:hover .nav-label,
+  .nav-item:focus-visible .nav-label,
+  .nav-item.peek .nav-label{
+    text-shadow:0 0 26px var(--wave-glow), 0 0 60px var(--wave-glow-soft);
+  }
+  /* text-shadow doesn't reach the raster pieces, so the Chinese strokes need
+     their own glow to match the same hover moment */
+  .stroke-hanzi-stage{transition:filter .5s var(--ease)}
+  .nav-item:hover .stroke-hanzi-stage,
+  .nav-item:focus-visible .stroke-hanzi-stage,
+  .nav-item.peek .stroke-hanzi-stage{
+    filter:drop-shadow(0 0 10px var(--wave-glow)) drop-shadow(0 0 22px var(--wave-glow-soft));
+  }
+  .fx{position:absolute;pointer-events:none;opacity:0;transition:opacity .5s var(--ease);overflow:visible}
+  .nav-item:hover .fx,
+  .nav-item:focus-visible .fx,
+  .nav-item.peek .fx{opacity:1}
+
+  /* Journey — sea wave: four ripples of different lengths flowing under the word */
+  .fx-wave{left:0;bottom:-.08em;width:100%;height:.5em}
+  .wave-line{
+    fill:none;stroke:var(--wave-blue);stroke-linecap:round;
+    stroke-dasharray:10 8;animation:waveFlow 2.6s linear infinite;animation-play-state:paused;
+  }
+  .wave-line--a{opacity:.2;stroke-width:1.1;animation-duration:4.2s;animation-direction:reverse}
+  .wave-line--b{opacity:.45;stroke-width:1.4;animation-duration:3s}
+  .wave-line--c{opacity:.85;stroke-width:2;filter:drop-shadow(0 0 5px var(--wave-glow));animation-duration:2.4s;animation-direction:reverse}
+  .wave-line--d{opacity:.6;stroke-width:1.5;filter:drop-shadow(0 0 4px var(--wave-glow));animation-duration:1.8s}
+  .nav-item:hover .wave-line,
+  .nav-item:focus-visible .wave-line,
+  .nav-item.peek .wave-line{animation-play-state:running}
+  @keyframes waveFlow{to{stroke-dashoffset:-36px}}
+
+  /* Portfolio — electrocardiogram: a heartbeat trace sweeping across the word */
+  .fx-ecg{left:0;top:.08em;width:100%;height:.7em}
+  .ecg-base{
+    fill:none;stroke:var(--wave-blue);stroke-width:1.1;
+    stroke-linejoin:round;stroke-linecap:round;opacity:.3;
+  }
+  .ecg-pulse{
+    fill:none;stroke:var(--wave-blue);stroke-width:2;
+    stroke-linejoin:round;stroke-linecap:round;
+    filter:drop-shadow(0 0 6px var(--wave-glow));
+    stroke-dasharray:26 174;stroke-dashoffset:0;
+    animation:ecgSweep 2.1s linear infinite;animation-play-state:paused;
+  }
+  .nav-item:hover .ecg-pulse,
+  .nav-item:focus-visible .ecg-pulse,
+  .nav-item.peek .ecg-pulse{animation-play-state:running}
+  @keyframes ecgSweep{to{stroke-dashoffset:-200}}
+
+  /* She — aurora ribbon: a slow, soft drift of light behind the word */
+  .fx-aurora{
+    left:-14%;top:-.08em;width:128%;height:1.22em;
+    filter:blur(14px);
+    background:
+      radial-gradient(65% 75% at 22% 40%, var(--wave-glow) 0%, transparent 70%),
+      radial-gradient(55% 65% at 78% 60%, var(--wave-glow-soft) 0%, transparent 70%);
+    animation:auroraDrift 6s ease-in-out infinite;animation-play-state:paused;
+  }
+  .nav-item:hover .fx-aurora,
+  .nav-item:focus-visible .fx-aurora,
+  .nav-item.peek .fx-aurora{animation-play-state:running}
+  @keyframes auroraDrift{
+    0%{transform:translate(-3%,-2%) scale(1)}
+    50%{transform:translate(3%,2%) scale(1.06)}
+    100%{transform:translate(-3%,-2%) scale(1)}
+  }
+  .fx-stars{left:0;top:0;width:100%;height:100%}
+  .she-star{
+    fill:var(--wave-blue-dark);
+    filter:drop-shadow(0 0 3px var(--wave-blue-dark-glow));
+    opacity:0;transform-box:fill-box;transform-origin:center;
+    animation:starTwinkle 2.1s ease-in-out infinite;animation-play-state:paused;
+  }
+  .nav-item:hover .she-star,
+  .nav-item:focus-visible .she-star,
+  .nav-item.peek .she-star{opacity:1;animation-play-state:running}
+  .she-star:nth-of-type(2){animation-delay:.5s}
+  .she-star:nth-of-type(3){animation-delay:1s}
+  @keyframes starTwinkle{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+
+  /* News — radar ping: a big circle broadcasting under the first 3/4 of the
+     word, a small one under the remaining 1/4 on the right */
+  .fx-radar{inset:0}
+  .radar-group{position:absolute;top:50%;left:0;width:0;height:0}
+  .radar-group--big{left:26%;top:36%}
+  .radar-group--small{left:91%;top:70%}
+  .radar-ring{
+    position:absolute;top:0;left:0;width:1em;height:1em;border-radius:50%;
+    border:1.4px solid var(--wave-blue);filter:drop-shadow(0 0 5px var(--wave-glow));
+    opacity:0;
+    animation:radarPingBig 2.4s var(--ease) infinite;animation-play-state:paused;
+  }
+  .radar-group--big .radar-ring:nth-child(2){animation-delay:.6s}
+  .radar-group--big .radar-ring:nth-child(3){animation-delay:1.2s}
+  .radar-group--small .radar-ring{
+    width:.8em;height:.45em;
+    animation-name:radarPingSmall;animation-duration:1.7s;
+  }
+  .radar-group--small .radar-ring:nth-child(2){animation-delay:.55s}
+  .nav-item:hover .radar-ring,
+  .nav-item:focus-visible .radar-ring,
+  .nav-item.peek .radar-ring{animation-play-state:running}
+  @keyframes radarPingBig{
+    0%{transform:translate(-50%,-50%) rotate(-14deg) scale(.15,.15);opacity:.65}
+    70%{opacity:.15}
+    100%{transform:translate(-50%,-50%) rotate(-14deg) scale(2,.82);opacity:0}
+  }
+  @keyframes radarPingSmall{
+    0%{transform:translate(-50%,-50%) rotate(24deg) scale(.3);opacity:.7}
+    70%{opacity:.2}
+    100%{transform:translate(-50%,-50%) rotate(24deg) scale(1.7);opacity:0}
+  }
+
+  /* middle-right moon */
+  .moon-wrap{
+    width:min(15vw,50px);display:flex;align-items:center;justify-content:center;
+    opacity:0;transition:opacity .9s var(--ease);
+  }
+  body.ready .moon-wrap{opacity:1}
+  .lens{width:100%;height:auto;transform:rotate(-12deg);transform-origin:center;overflow:visible;
+    animation:breathe 7s ease-in-out infinite;
+    filter:drop-shadow(0 0 16px rgba(247,247,247,.32)) drop-shadow(0 0 40px rgba(247,247,247,.12));}
+  .lens rect.moon{fill:var(--ink)}
+  @keyframes breathe{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(-12deg) scale(1.035)}}
+  .moon-wrap{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .moon-wrap:hover .lens,.moon-wrap:focus-visible .lens{
+    filter:drop-shadow(0 0 20px rgba(247,247,247,.45)) drop-shadow(0 0 52px rgba(247,247,247,.18));
+  }
+  .moon-wrap:focus-visible{outline:none}
+
+  /* ---------- moon HUD: click the moon to reveal a live status readout ---------- */
+  .hud-panel{
+    position:fixed;z-index:90;
+    top:50%;right:clamp(18px,4vw,64px);
+    width:min(84vw,290px);
+    transform:translate(0,-50%) scale(.96);
+    opacity:0;pointer-events:none;
+    transition:opacity .4s var(--ease),transform .4s var(--ease);
+    background:rgba(16,16,16,.82);backdrop-filter:blur(10px);
+    border:1px solid var(--wave-glow-soft);border-radius:4px;
+    padding:16px 18px 14px;
+    box-shadow:0 30px 70px -24px rgba(0,0,0,.7), 0 0 40px -12px var(--wave-glow-soft);
+    font-family:var(--mono);
+    overflow:hidden;
+  }
+  .hud-panel.show{opacity:1;transform:translate(0,-50%) scale(1);pointer-events:auto}
+  .hud-corner{position:absolute;width:12px;height:12px;border:0 solid var(--wave-blue);opacity:.8}
+  .hud-corner--tl{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px}
+  .hud-corner--tr{top:-1px;right:-1px;border-top-width:2px;border-right-width:2px}
+  .hud-corner--bl{bottom:-1px;left:-1px;border-bottom-width:2px;border-left-width:2px}
+  .hud-corner--br{bottom:-1px;right:-1px;border-bottom-width:2px;border-right-width:2px}
+  .hud-scan{
+    position:absolute;left:0;right:0;height:40%;top:-40%;
+    background:linear-gradient(to bottom, transparent, var(--wave-glow-soft), transparent);
+    animation:hudScan 3.6s linear infinite;mix-blend-mode:screen;pointer-events:none;
+  }
+  @keyframes hudScan{to{transform:translateY(250%)}}
+  .hud-head{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--wave-blue);opacity:.9;
+    padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid var(--wave-glow-soft);
+  }
+  .hud-online{display:flex;align-items:center;gap:5px;opacity:.75}
+  .hud-dot{width:6px;height:6px;border-radius:50%;background:var(--wave-blue);
+    box-shadow:0 0 6px var(--wave-glow);animation:hudBlink 1.6s ease-in-out infinite}
+  @keyframes hudBlink{0%,100%{opacity:1}50%{opacity:.25}}
+  .hud-row{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    font-size:.68rem;letter-spacing:.03em;padding:3px 0;color:var(--ink);opacity:.9;
+  }
+  .hud-row .k{opacity:.45;text-transform:uppercase;letter-spacing:.1em;font-size:.6rem;white-space:nowrap}
+  .hud-row .v{
+    color:var(--wave-blue);text-shadow:0 0 8px var(--wave-glow-soft);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:15ch;text-align:right;
+  }
+
+  @media (max-width:640px){
+    .hud-panel{top:auto;bottom:clamp(88px,14vh,120px);right:50%;transform:translate(50%,10px) scale(.96)}
+    .hud-panel.show{transform:translate(50%,0) scale(1)}
+  }
+
+  /* ---------- language switcher (bottom left, small) ---------- */
+  .lang-bar{
+    position:fixed;left:clamp(22px,3.4vw,44px);bottom:clamp(20px,3vw,34px);z-index:40;
+    display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+    opacity:0;transition:opacity .9s var(--ease);transition-delay:.4s;
+  }
+  body.ready .lang-bar{opacity:1}
+  .lang-menu{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  .lang-menu[hidden]{display:none}
+  .lang-link{
+    background:none;border:0;cursor:pointer;color:var(--ink);
+    font-family:var(--ui);font-size:.72rem;font-weight:500;letter-spacing:.1em;
+    padding:4px 1px;position:relative;opacity:.45;
+    transition:opacity .3s var(--ease);
+  }
+  .lang-link:hover{opacity:.85}
+  #langToggle{opacity:.85}
+  .lang-link.current{opacity:1}
+  .lang-link.current::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ink);
+  }
+
+  /* ---------- tablet: pull the moon in from the right edge ---------- */
+  @media (min-width:641px) and (max-width:1024px){
+    .moon-wrap{margin-right:clamp(30px,8vw,50px)}
+  }
+
+  /* ---------- phone ---------- */
+  @media (max-width:640px){
+    .stage{
+      flex-direction:column;justify-content:flex-start;align-items:flex-start;
+      gap:12vh;padding:15vh 8vw 0;
+    }
+    .main-nav{align-items:flex-start;text-align:left}
+    .nav-item{font-size:clamp(2.2rem,11vw,3.4rem)}
+    .moon-wrap{width:min(15vw,50px);align-self:flex-end;margin-right:10vw}
+    .topright{gap:14px}
+    .mark, .top-link{letter-spacing:.14em}
+  }
+  @media (max-width:480px){
+    .topbar{padding-left:18px;padding-right:18px;gap:12px}
+    .mark{font-size:.88rem}
+    .topright{gap:10px}
+    .mark, .top-link{letter-spacing:.08em;font-size:.66rem}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .lens{animation:none}
+    *{transition-duration:.001s!important}
+    body .nav-item,body .moon-wrap,body .stroke-char,body .stroke-path{opacity:1;transform:none;filter:none}
+    .wave-line,.ecg-pulse,.fx-aurora,.radar-ring,.she-star,.hud-scan,.hud-dot{animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+  <!-- top bar: Arana (left) / Info + Contact (right) -->
+  <header class="topbar">
+    <button class="mark" id="yueToggle" aria-haspopup="dialog" aria-expanded="false">
+      <span data-language="name1">YUE</span>
+    </button>
+    <nav class="topright">
+      <a href="./Info.html" class="top-link" data-language="info">Info</a>
+      <a href="./contact.html" class="top-link" data-language="contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- center stage -->
+  <main class="stage">
+    <!-- left-middle navigation -->
+    <nav class="main-nav">
+      <a href="./journey.html" class="nav-item">
+        <span class="nav-label" data-language="journey">Journey</span>
+        <svg class="fx fx-wave" viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true">
+          <path class="wave-line wave-line--a" d="M-8,6 Q0,-2 8,6 T24,6 T40,6 T56,6 T72,6 T88,6 T104,6 T120,6 T136,6 T152,6 T168,6 T184,6 T200,6 T216,6"/>
+          <path class="wave-line wave-line--b" d="M28,15 Q36,8 44,15 T60,15 T76,15 T92,15 T108,15 T124,15 T140,15 T156,15 T172,15"/>
+          <path class="wave-line wave-line--c" d="M-4,22 Q4,14 12,22 T28,22 T44,22 T60,22 T76,22 T92,22 T108,22 T124,22 T140,22 T156,22 T172,22 T188,22 T204,22"/>
+          <path class="wave-line wave-line--d" d="M56,30 Q64,24 72,30 T88,30 T104,30 T120,30 T136,30 T152,30"/>
+        </svg>
+      </a>
+      <a href="./portfolio.html" class="nav-item">
+        <span class="nav-label" data-language="portfolio">Portfolio</span>
+        <svg class="fx fx-ecg" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true">
+          <path class="ecg-base"  pathLength="200" d="M0,30 L14,30 Q20,23 26,30 L38,30 L42,34 L48,8 L54,48 L60,30 L70,30 Q80,20 90,30 L100,30 L104,33 L109,18 L114,40 L119,30 L128,30 L132,35 L138,2 L144,54 L150,30 L200,30"/>
+          <path class="ecg-pulse" pathLength="200" d="M0,30 L14,30 Q20,23 26,30 L38,30 L42,34 L48,8 L54,48 L60,30 L70,30 Q80,20 90,30 L100,30 L104,33 L109,18 L114,40 L119,30 L128,30 L132,35 L138,2 L144,54 L150,30 L200,30"/>
+        </svg>
+      </a>
+      <a href="./she.html" class="nav-item">
+        <span class="nav-label" data-language="she">She</span>
+        <span class="fx fx-aurora" aria-hidden="true"></span>
+        <svg class="fx fx-stars" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true">
+          <g transform="translate(18,10)"><polygon class="she-star" points="0,-4 1,-1 4,0 1,1 0,4 -1,1 -4,0 -1,-1"/></g>
+          <g transform="translate(150,16) scale(.85)"><polygon class="she-star" points="0,-4 1,-1 4,0 1,1 0,4 -1,1 -4,0 -1,-1"/></g>
+          <g transform="translate(100,50) scale(.7)"><polygon class="she-star" points="0,-4 1,-1 4,0 1,1 0,4 -1,1 -4,0 -1,-1"/></g>
+        </svg>
+      </a>
+      <a href="./news.html" class="nav-item">
+        <span class="nav-label" data-language="news">News</span>
+        <span class="fx fx-radar" aria-hidden="true">
+          <span class="radar-group radar-group--big">
+            <span class="radar-ring"></span>
+            <span class="radar-ring"></span>
+            <span class="radar-ring"></span>
+          </span>
+          <span class="radar-group radar-group--small">
+            <span class="radar-ring"></span>
+            <span class="radar-ring"></span>
+          </span>
+        </span>
+      </a>
+    </nav>
+
+    <!-- middle-right moon -->
+    <div class="moon-wrap" id="moonToggle" role="button" tabindex="0"
+         aria-haspopup="dialog" aria-expanded="false" aria-label="System readout">
+      <svg class="lens" viewBox="500 500 200 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <mask id="moonMask" maskUnits="userSpaceOnUse" x="56" y="56" width="707" height="1089">
+            <rect x="56" y="56" width="707" height="1089" fill="#000"/>
+            <circle cx="600" cy="600" r="50" fill="#fff"/>
+            <circle cx="585" cy="580" r="45" fill="#000"/>
+          </mask>
+        </defs>
+        <rect class="moon" x="56" y="56" width="707" height="1089" mask="url(#moonMask)"/>
+      </svg>
+    </div>
+  </main>
+
+  <!-- moon HUD: live status readout, opened by clicking the moon -->
+  <div class="hud-panel" id="hudPanel" role="dialog" aria-label="System readout" hidden>
+    <div class="hud-scan" aria-hidden="true"></div>
+    <span class="hud-corner hud-corner--tl" aria-hidden="true"></span>
+    <span class="hud-corner hud-corner--tr" aria-hidden="true"></span>
+    <span class="hud-corner hud-corner--bl" aria-hidden="true"></span>
+    <span class="hud-corner hud-corner--br" aria-hidden="true"></span>
+    <div class="hud-head">
+      <span>◐ Lunar Terminal</span>
+      <span class="hud-online"><span class="hud-dot"></span>Online</span>
+    </div>
+    <div class="hud-row"><span class="k">Time</span><span class="v" id="hudTime">—</span></div>
+    <div class="hud-row"><span class="k">Date</span><span class="v" id="hudDate">—</span></div>
+    <div class="hud-row"><span class="k">Mode</span><span class="v" id="hudMode">—</span></div>
+    <div class="hud-row"><span class="k">TZ</span><span class="v" id="hudTz">—</span></div>
+    <div class="hud-row"><span class="k">Conn</span><span class="v" id="hudConn">—</span></div>
+    <div class="hud-row"><span class="k">Session</span><span class="v" id="hudSession">—</span></div>
+    <div class="hud-row"><span class="k">IP</span><span class="v" id="hudIp">—</span></div>
+    <div class="hud-row"><span class="k">Location</span><span class="v" id="hudLocation">—</span></div>
+    <div class="hud-row"><span class="k">Temp</span><span class="v" id="hudTemp">—</span></div>
+    <div class="hud-row"><span class="k">Battery</span><span class="v" id="hudBattery">—</span></div>
+  </div>
+
+  <!-- language switcher (bottom left): list opens upward, button sits at bottom -->
+  <nav class="lang-bar" aria-label="language">
+    <div class="lang-menu" id="langMenu" hidden>
+      <button class="lang-link current" data-lang="en-GB">English</button>
+      <button class="lang-link" data-lang="fr-FR">Français</button>
+      <button class="lang-link" data-lang="zh-Hans">简体中文</button>
+      <button class="lang-link" data-lang="zh-Hant">繁體中文</button>
+    </div>
+    <button class="lang-link" id="langToggle" data-language="language" aria-expanded="false">Language</button>
+  </nav>
+
+<!-- site-wide translator: all translations live in language.js -->
+<script src="../language.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var toggle = document.getElementById("langToggle");
+  var menu   = document.getElementById("langMenu");
+
+  function markCurrent(code){
+    document.querySelectorAll(".lang-menu .lang-link[data-lang]").forEach(function(btn){
+      btn.classList.toggle("current", btn.getAttribute("data-lang") === code);
+    });
+  }
+
+  // is this codepoint a CJK ideograph? (used to decide whether a title's
+  // character gets real stroke decomposition or the plain per-letter scatter)
+  function isCJK(ch){
+    var c = ch.codePointAt(0);
+    return (c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF) || (c >= 0xF900 && c <= 0xFAFF);
+  }
+
+  // the actual fonts this site uses for Chinese — Long Cang for Simplified,
+  // Iansui for Traditional. These are cursive/handwritten fonts whose glyph
+  // outlines (parsed straight out of the font file) didn't come close to
+  // matching what the browser actually paints on screen — so instead of
+  // parsing the font, we let the browser render the real glyph into a
+  // canvas and cut real pixels of THAT into pieces. Guaranteed to match,
+  // because it IS the same rendering the user sees everywhere else.
+  var HANZI_FONTS = { "zh-Hans": "Long Cang", "zh-Hant": "Iansui" };
+
+  var RASTER_SIZE = 480;   // offscreen canvas side, in px — comfortably
+  var RASTER_FONT = 380;   // oversampled vs. the ~55px max on-screen size
+  var ALPHA_THRESHOLD = 40;
+
+  // renders `ch` in `family` onto an offscreen canvas, then flood-fills
+  // connected ink into separate pieces (8-connectivity) — each disconnected
+  // blob of the real, browser-rendered glyph becomes one animatable piece.
+  // Returns null if there's no visible ink (font missing the glyph, etc.)
+  function rasterSplit(ch, family, color){
+    var cv = document.createElement("canvas");
+    cv.width = RASTER_SIZE; cv.height = RASTER_SIZE;
+    var ctx = cv.getContext("2d");
+    ctx.font = RASTER_FONT + "px '" + family + "'";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = color;
+    var m = ctx.measureText(ch);
+    var asc = m.actualBoundingBoxAscent || RASTER_FONT * 0.8;
+    var desc = m.actualBoundingBoxDescent || RASTER_FONT * 0.2;
+    var left = m.actualBoundingBoxLeft || 0;
+    var right = m.actualBoundingBoxRight || m.width;
+    var ox = (RASTER_SIZE - (left + right)) / 2 + left;
+    var oy = (RASTER_SIZE - (asc + desc)) / 2 + asc;
+    ctx.fillText(ch, ox, oy);
+
+    var S = RASTER_SIZE;
+    var data = ctx.getImageData(0, 0, S, S).data;
+    var alphaAt = function(x, y){ return data[(y * S + x) * 4 + 3]; };
+    var labels = new Int32Array(S * S).fill(-1);
+    var comps = [];
+    var stack = [];
+    for (var y = 0; y < S; y++){
+      for (var x = 0; x < S; x++){
+        var idx = y * S + x;
+        if (labels[idx] !== -1 || alphaAt(x, y) < ALPHA_THRESHOLD) continue;
+        var lbl = comps.length;
+        var pixels = [];
+        stack.push(idx); labels[idx] = lbl;
+        while (stack.length){
+          var cur = stack.pop();
+          var cx = cur % S, cy = (cur / S) | 0;
+          pixels.push(cur);
+          for (var dy = -1; dy <= 1; dy++){
+            for (var dx = -1; dx <= 1; dx++){
+              if (!dx && !dy) continue;
+              var nx = cx + dx, ny = cy + dy;
+              if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue;
+              var nidx = ny * S + nx;
+              if (labels[nidx] === -1 && alphaAt(nx, ny) >= ALPHA_THRESHOLD){
+                labels[nidx] = lbl; stack.push(nidx);
+              }
+            }
+          }
+        }
+        comps.push(pixels);
+      }
+    }
+
+    var pieces = [];
+    comps.forEach(function(pixels){
+      if (pixels.length < 6) return; // stray antialiasing speck, not real ink
+      var minX = S, maxX = 0, minY = S, maxY = 0;
+      pixels.forEach(function(idx){
+        var x = idx % S, y = (idx / S) | 0;
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      });
+      var w = maxX - minX + 1, h = maxY - minY + 1;
+      var pc = document.createElement("canvas");
+      pc.width = w; pc.height = h;
+      var pctx = pc.getContext("2d");
+      var pimg = pctx.createImageData(w, h);
+      pixels.forEach(function(idx){
+        var x = idx % S, y = (idx / S) | 0;
+        var srcOff = idx * 4, dstOff = ((y - minY) * w + (x - minX)) * 4;
+        pimg.data[dstOff] = data[srcOff];
+        pimg.data[dstOff + 1] = data[srcOff + 1];
+        pimg.data[dstOff + 2] = data[srcOff + 2];
+        pimg.data[dstOff + 3] = data[srcOff + 3];
+      });
+      pctx.putImageData(pimg, 0, 0);
+      pieces.push({ url: pc.toDataURL(), x: minX, y: minY, w: w, h: h });
+    });
+    if (!pieces.length) return null;
+    return { pieces: pieces, size: S };
+  }
+
+  // builds a placeholder now (keeps text flow/width stable), then swaps in
+  // the real rendered-glyph pieces once the font is ready — each piece
+  // scattered on its own random offset/rotation/blur, converging into the
+  // character once ready
+  function buildHanziChar(ch){
+    var wrap = document.createElement("span");
+    wrap.className = "stroke-hanzi";
+    var family = HANZI_FONTS[document.documentElement.lang] || HANZI_FONTS["zh-Hans"];
+    var color = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#F7F7F7";
+
+    Promise.all([
+      document.fonts.load(RASTER_FONT + "px '" + family + "'", ch),
+      document.fonts.ready
+    ]).then(function(){
+      var split = rasterSplit(ch, family, color);
+      if (!split) throw new Error("no ink");
+
+      var stage = document.createElement("span");
+      stage.className = "stroke-hanzi-stage";
+      split.pieces.forEach(function(p, i){
+        var img = document.createElement("img");
+        img.className = "stroke-path";
+        img.alt = "";
+        img.src = p.url;
+        img.style.left = (p.x / split.size * 100).toFixed(2) + "%";
+        img.style.top = (p.y / split.size * 100).toFixed(2) + "%";
+        img.style.width = (p.w / split.size * 100).toFixed(2) + "%";
+        img.style.height = (p.h / split.size * 100).toFixed(2) + "%";
+        img.style.setProperty("--i", i);
+        img.style.setProperty("--tx", (Math.random() * 1.8 - 0.9).toFixed(2) + "em");
+        img.style.setProperty("--ty", (Math.random() * 1.4 - 0.7).toFixed(2) + "em");
+        img.style.setProperty("--rot", (Math.random() * 240 - 120).toFixed(0) + "deg");
+        stage.appendChild(img);
+      });
+      wrap.appendChild(stage);
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){ wrap.classList.add("hanzi-in"); });
+      });
+    }).catch(function(){
+      // font/canvas failed (rare) — fall back to a plain scattered glyph
+      // instead of leaving a gap
+      wrap.className = "stroke-char";
+      wrap.textContent = ch;
+      wrap.style.setProperty("--i", 0);
+      wrap.style.setProperty("--tx", (Math.random() * 140 - 70).toFixed(1) + "px");
+      wrap.style.setProperty("--ty", (Math.random() * 90 - 45).toFixed(1) + "px");
+      wrap.style.setProperty("--rot", (Math.random() * 70 - 35).toFixed(1) + "deg");
+    });
+    return wrap;
+  }
+
+  // splits a title into individual pieces: real 笔画 (strokes) for CJK
+  // characters, plain scattered letters for everything else (Latin, digits,
+  // punctuation) — each converges into the finished word as the page settles
+  function wrapChars(el){
+    var text = el.textContent;
+    el.textContent = "";
+    var frag = document.createDocumentFragment();
+    var i = 0;
+    Array.prototype.forEach.call(Array.from(text), function(ch){
+      if (isCJK(ch)){
+        frag.appendChild(buildHanziChar(ch));
+        return;
+      }
+      var span = document.createElement("span");
+      span.className = "stroke-char";
+      span.textContent = ch === " " ? " " : ch;
+      span.style.setProperty("--i", i);
+      span.style.setProperty("--tx", (Math.random() * 140 - 70).toFixed(1) + "px");
+      span.style.setProperty("--ty", (Math.random() * 90 - 45).toFixed(1) + "px");
+      span.style.setProperty("--rot", (Math.random() * 70 - 35).toFixed(1) + "deg");
+      frag.appendChild(span);
+      i++;
+    });
+    el.appendChild(frag);
+  }
+
+  // Open / close the menu
+  toggle.addEventListener("click", function(){
+    var willOpen = menu.hidden;
+    menu.hidden = !willOpen;
+    toggle.setAttribute("aria-expanded", String(willOpen));
+  });
+
+  // Pick a language -> apply it via language.js, then collapse back to the Language button
+  menu.querySelectorAll(".lang-link[data-lang]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var code = btn.getAttribute("data-lang");
+      setLanguage(code);
+      markCurrent(code);
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  // Close the menu if you click anywhere else
+  document.addEventListener("click", function(e){
+    if (!e.target.closest(".lang-bar") && !menu.hidden){
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  // language.js applies the saved/detected language on DOMContentLoaded; just sync the menu highlight,
+  // then scatter each title into strokes and reveal — wrapping has to happen after language.js's own
+  // DOMContentLoaded handler has run (it registered first) so the text is already in its final language
+  document.addEventListener("DOMContentLoaded", function(){
+    var active = (window.getSavedLanguage && getSavedLanguage())
+              || (window.detectLanguage && detectLanguage())
+              || "en-GB";
+    markCurrent(active);
+
+    document.querySelectorAll(".nav-label").forEach(wrapChars);
+    requestAnimationFrame(function(){ document.body.classList.add("ready"); });
+  });
+})();
+</script>
+<script>
+// nav-item hover effect on touch devices: long-press previews the blue "signature"
+// animation without navigating; a normal quick tap still navigates immediately.
+(function(){
+  "use strict";
+  var LONG_PRESS_MS = 380;
+  var MOVE_TOLERANCE = 10;
+
+  document.querySelectorAll(".nav-item").forEach(function(link){
+    var timer = null, startX = 0, startY = 0, longPressed = false;
+
+    link.addEventListener("touchstart", function(e){
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      longPressed = false;
+      clearTimeout(timer);
+      timer = setTimeout(function(){
+        longPressed = true;
+        link.classList.add("peek");
+      }, LONG_PRESS_MS);
+    }, {passive:true});
+
+    link.addEventListener("touchmove", function(e){
+      var dx = e.touches[0].clientX - startX;
+      var dy = e.touches[0].clientY - startY;
+      if (Math.sqrt(dx*dx + dy*dy) > MOVE_TOLERANCE) clearTimeout(timer);
+    }, {passive:true});
+
+    link.addEventListener("touchend", function(e){
+      clearTimeout(timer);
+      if (longPressed){
+        e.preventDefault();  // this release just closes the preview; tap again to navigate
+        setTimeout(function(){ link.classList.remove("peek"); }, 900);
+      }
+    });
+
+    link.addEventListener("touchcancel", function(){
+      clearTimeout(timer);
+      link.classList.remove("peek");
+    });
+  });
+})();
+</script>
+<script>
+// moon HUD: click the moon for a live status readout. Time/date/mode/timezone/
+// connection/session are computed locally; IP, location, and temperature come
+// from free keyless APIs (no login, no backend). Battery uses the Battery
+// Status API where the browser still supports it, "N/A" otherwise.
+(function(){
+  "use strict";
+
+  var toggle = document.getElementById("moonToggle");
+  var panel  = document.getElementById("hudPanel");
+  if (!toggle || !panel) return;
+
+  var elTime     = document.getElementById("hudTime");
+  var elDate     = document.getElementById("hudDate");
+  var elMode     = document.getElementById("hudMode");
+  var elTz       = document.getElementById("hudTz");
+  var elConn     = document.getElementById("hudConn");
+  var elSession  = document.getElementById("hudSession");
+  var elIp       = document.getElementById("hudIp");
+  var elLocation = document.getElementById("hudLocation");
+  var elTemp     = document.getElementById("hudTemp");
+  var elBattery  = document.getElementById("hudBattery");
+
+  var open = false;
+  var clockTimer, sessionTimer, sessionStart;
+  var revealed = {};
+  var netCache = null;
+
+  function scrambleInto(el, text, duration){
+    var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    var keep = " :.,-°%/";
+    var start = null;
+    duration = duration || 450;
+    function frame(now){
+      if (start === null) start = now;
+      var t = Math.min(1, (now - start) / duration);
+      var count = Math.floor(t * text.length);
+      var out = "";
+      for (var i = 0; i < text.length; i++){
+        out += (i < count || keep.indexOf(text[i]) !== -1)
+          ? text[i]
+          : chars[(Math.random() * chars.length) | 0];
+      }
+      el.textContent = out;
+      if (t < 1) requestAnimationFrame(frame);
+      else el.textContent = text;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function setValue(el, key, text){
+    if (!revealed[key]){ revealed[key] = true; scrambleInto(el, text); }
+    else el.textContent = text;
+  }
+
+  function pad(n){ return n < 10 ? "0" + n : "" + n; }
+
+  function modeForHour(h){
+    if (h < 6)  return "STEALTH";
+    if (h < 12) return "STANDARD";
+    if (h < 18) return "ACTIVE";
+    return "TACTICAL";
+  }
+
+  function tzOffsetLabel(){
+    var m = -new Date().getTimezoneOffset();
+    var sign = m >= 0 ? "+" : "-";
+    m = Math.abs(m);
+    var h = Math.floor(m / 60), mm = m % 60;
+    return "UTC" + sign + h + (mm ? ":" + pad(mm) : "");
+  }
+
+  function tickClock(){
+    var now = new Date();
+    setValue(elTime, "time", pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()));
+    setValue(elDate, "date", now.getFullYear() + "." + pad(now.getMonth() + 1) + "." + pad(now.getDate()));
+    setValue(elMode, "mode", modeForHour(now.getHours()));
+  }
+
+  function tickSession(){
+    var s = Math.floor((Date.now() - sessionStart) / 1000);
+    setValue(elSession, "session", pad(Math.floor(s / 60)) + ":" + pad(s % 60));
+  }
+
+  function applyNetInfo(){
+    if (!netCache) return;
+    if (netCache.ip)      setValue(elIp, "ip", netCache.ip);
+    if (netCache.loc)     setValue(elLocation, "loc", netCache.loc);
+    if (netCache.temp)    setValue(elTemp, "temp", netCache.temp);
+    if (netCache.battery) setValue(elBattery, "battery", netCache.battery);
+  }
+
+  function loadNetInfo(){
+    if (netCache){ applyNetInfo(); return; }
+    netCache = {};
+
+    fetch("https://ipapi.co/json/")
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        netCache.ip = d.ip || "UNKNOWN";
+        setValue(elIp, "ip", netCache.ip);
+        netCache.loc = [d.city, d.country_code].filter(Boolean).join(", ").toUpperCase() || "UNKNOWN";
+        setValue(elLocation, "loc", netCache.loc);
+
+        if (d.latitude && d.longitude){
+          fetch("https://api.open-meteo.com/v1/forecast?latitude=" + d.latitude + "&longitude=" + d.longitude + "&current=temperature_2m")
+            .then(function(r){ return r.json(); })
+            .then(function(w){
+              var t = w && w.current && w.current.temperature_2m;
+              netCache.temp = (typeof t === "number") ? Math.round(t) + "°C" : "N/A";
+              setValue(elTemp, "temp", netCache.temp);
+            })
+            .catch(function(){ netCache.temp = "N/A"; setValue(elTemp, "temp", "N/A"); });
+        } else {
+          netCache.temp = "N/A"; setValue(elTemp, "temp", "N/A");
+        }
+      })
+      .catch(function(){
+        netCache.ip = "OFFLINE";      setValue(elIp, "ip", "OFFLINE");
+        netCache.loc = "UNKNOWN";     setValue(elLocation, "loc", "UNKNOWN");
+        netCache.temp = "N/A";        setValue(elTemp, "temp", "N/A");
+      });
+
+    if (navigator.getBattery){
+      navigator.getBattery().then(function(b){
+        netCache.battery = Math.round(b.level * 100) + "%";
+        setValue(elBattery, "battery", netCache.battery);
+      }).catch(function(){ netCache.battery = "N/A"; setValue(elBattery, "battery", "N/A"); });
+    } else {
+      netCache.battery = "N/A"; setValue(elBattery, "battery", "N/A");
+    }
+  }
+
+  function openHud(){
+    open = true;
+    revealed = {};
+    panel.hidden = false;
+    requestAnimationFrame(function(){ panel.classList.add("show"); });
+    toggle.setAttribute("aria-expanded", "true");
+
+    setValue(elTz, "tz", tzOffsetLabel());
+    setValue(elConn, "conn", location.protocol === "https:" ? "SECURE" : "UNSECURED");
+
+    tickClock();
+    clearInterval(clockTimer);
+    clockTimer = setInterval(tickClock, 1000);
+
+    sessionStart = Date.now();
+    tickSession();
+    clearInterval(sessionTimer);
+    sessionTimer = setInterval(tickSession, 1000);
+
+    loadNetInfo();
+  }
+
+  function closeHud(){
+    open = false;
+    panel.classList.remove("show");
+    toggle.setAttribute("aria-expanded", "false");
+    clearInterval(clockTimer);
+    clearInterval(sessionTimer);
+    setTimeout(function(){ if (!open) panel.hidden = true; }, 400);
+  }
+
+  toggle.addEventListener("click", function(){ open ? closeHud() : openHud(); });
+  toggle.addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.key === " "){
+      e.preventDefault();
+      open ? closeHud() : openHud();
+    }
+  });
+  document.addEventListener("click", function(e){
+    if (open && !panel.contains(e.target) && !toggle.contains(e.target)) closeHud();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && open) closeHud();
+  });
+})();
+</script>
+<script src="../player.js"></script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>News — Arana</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Averia+Libre:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+
+  <link href="https://fonts.googleapis.com/css2?family=Long+Cang&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../player.css">
+  <style>
+html[lang="zh-Hans"]{
+  --display:'Long Cang', "Fraunces", Georgia, "Times New Roman", serif;
+  --ui:'Long Cang', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display:'Long Cang', 'Fraunces', Georgia, serif;
+  --font-body:'Long Cang', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html[lang="zh-Hant"]{
+  --display:'Iansui', "Fraunces", Georgia, "Times New Roman", serif;
+  --ui:'Iansui', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display:'Iansui', 'Fraunces', Georgia, serif;
+  --font-body:'Iansui', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html[lang="zh-Hans"] .news-body{
+  font-family:'Long Cang', "Averia Libre", system-ui;
+}
+html[lang="zh-Hant"] .news-body{
+  font-family:'Iansui', "Averia Libre", system-ui;
+}
+    :root{
+      --paper:#272727;
+      --ink:#F7F7F7;
+      --text:#F7F2E4;     /* main text over the photo — light, so it reads on a busy image */
+      --copper:#E0965C;   /* copper accent (dates, hover) — lightened for contrast on the dark scrim */
+      --teal:#55B3A4;     /* teal accent — defined and ready if you want it */
+
+      /* readability scrim over the photo — dark, since text is light.
+         Set both to 0 (or delete the .bg-scrim div below) to show the bare photo. */
+      --scrim-edge:0.65;  /* stronger behind the top bar & language row */
+      --scrim-mid:0.40;   /* lighter through the middle where the news sits */
+
+      --ui:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --ease:cubic-bezier(.4, 0, .2, 1);
+
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+
+    body{
+      font-family:"Fraunces",Georgia,serif;
+      color:var(--text);
+      min-height:100vh;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* ---------- background photo (fixed: stays put while the news scrolls) ---------- */
+    .bg-photo{
+      position:fixed; inset:0; z-index:-2;
+      background-image:url("../photo/newsBG.JPG");
+      background-size:cover;
+      background-position:center;
+    }
+
+    /* ---------- readability scrim (dark, top & bottom heavier, so light text stays legible) ---------- */
+    .bg-scrim{
+      position:fixed; inset:0; z-index:-1;
+      background:linear-gradient(
+        to bottom,
+        rgba(22,20,16,var(--scrim-edge)) 0%,
+        rgba(22,20,16,var(--scrim-mid)) 30%,
+        rgba(22,20,16,var(--scrim-mid)) 70%,
+        rgba(22,20,16,var(--scrim-edge)) 100%
+      );
+    }
+
+    /* ---------- top bar (unified across the site: YUE · Home · Contact) ---------- */
+    .topbar{
+      position:fixed; top:0; left:0; right:0; z-index:40;
+      display:flex; align-items:flex-start; justify-content:space-between; gap:20px;
+      padding:clamp(20px,3vw,34px) clamp(22px,3.4vw,44px);
+    }
+    /* mark stays var(--text) here (not var(--ink)) — this topbar sits over the dark
+       photo scrim, so it needs the light token to stay legible */
+    .mark{
+      font-family:var(--ui); font-weight:500; font-size:.72rem;
+      text-transform:uppercase; letter-spacing:.22em;
+      text-decoration:none; color:var(--text); white-space:nowrap;
+      padding:6px 2px;
+    }
+    .brand-row{display:flex;flex-direction:column;align-items:flex-start;gap:6px;}
+    /* back-link stays var(--text) too, same reason as .mark — this topbar sits over
+       the dark photo scrim */
+    .back-link{
+      font-family:var(--ui); font-size:1rem;font-weight:500;
+      text-decoration:none; color:var(--text); display:inline-flex; align-items:center;
+      transition:transform .2s var(--ease);
+    }
+    .back-link:hover{transform:translateX(-3px);}
+
+    .topright{display:flex; gap:clamp(16px,2.4vw,30px);}
+
+    .top-link{
+      background:none; border:0; cursor:pointer; color:var(--text); text-decoration:none;
+      font-family:var(--ui); font-size:.72rem; font-weight:500;
+      text-transform:uppercase; letter-spacing:.22em; white-space:nowrap;
+      padding:6px 2px; position:relative;
+    }
+    .top-link::after{
+      content:""; position:absolute; left:0; right:0; bottom:0; height:1px;
+      background:var(--text); transform:scaleX(0); transform-origin:right;
+      transition:transform .5s var(--ease);
+    }
+    .top-link:hover::after{transform:scaleX(1); transform-origin:left;}
+
+    /* ---------- phone (matches HomePage breakpoint) ---------- */
+    @media (max-width:640px){
+      .mark, .top-link{letter-spacing:.14em}
+    }
+    @media (max-width:480px){
+      .topbar{padding-left:18px;padding-right:18px;gap:12px}
+      .mark, .top-link{letter-spacing:.08em;font-size:.66rem}
+    }
+
+    /* ---------- news column (the page scrolls; each item is one update) ---------- */
+    .news{
+      max-width:640px;
+      margin:0 auto;
+      padding:8rem 1.6rem 7rem;   /* top clears the bar, bottom clears the language row */
+    }
+    .news-item{margin-bottom:6rem;}   /* <-- the "big space" between updates */
+    .news-item:last-child{margin-bottom:0;}
+
+    .news-date{                        /* first line: the date */
+      font-family:"JetBrains Mono",monospace;
+      font-size:.8rem; letter-spacing:.06em; text-transform:uppercase;
+      color:var(--copper);
+      margin-bottom:.6rem;
+    }
+    .news-body{                        /* second line: what's new */
+      font-family:"Averia Libre", system-ui;
+      font-size:1.35rem; line-height:1.6; font-weight:400;
+      color:var(--text);
+    }
+
+    /* ---------- language switcher (bottom-left, matches Info) ---------- */
+    .lang-bar{
+    position:fixed; left:clamp(22px,3.4vw,44px); bottom:clamp(20px,3vw,34px); z-index:40;
+    display:flex; flex-direction:column; align-items:flex-start; gap:6px;
+    }
+    .lang-menu{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+    .lang-menu[hidden]{ display:none; }
+    .lang-link{
+        background:none; border:0; cursor:pointer; color:var(--text);
+        font-family:var(--ui); font-size:.72rem;font-weight:500;letter-spacing:.1em;
+        padding:4px 1px; position:relative; opacity:.45; transition:opacity .3s var(--ease);
+    }
+    .lang-link:hover{ opacity:.85; }
+    #langToggle{ opacity:.85; }
+    .lang-link.current{ opacity:1; }
+    .lang-link.current::after{
+        content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:var(--text);
+    }
+    .lang-link:focus-visible{ outline:2px solid var(--copper); outline-offset:3px; }
+
+    /* ---------- phones ---------- */
+    @media (max-width:600px){
+      .topright{gap:1.1rem;}
+      .news{padding:6.5rem 1.4rem 6rem;}
+      .news-item{margin-bottom:4.5rem;}
+      .news-body{font-size:1.15rem;}
+      .lang-switch{left:1.4rem; bottom:1.2rem; gap:.8rem;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- background layers -->
+  <div class="bg-photo"></div>
+  <div class="bg-scrim"></div>
+
+  <!-- top bar -->
+  <header class="topbar">
+    <div class="brand-row">
+      <button class="mark" id="yueToggle"><span data-language="name1">YUE</span></button>
+      <a href="HomePage.html" class="back-link" aria-label="Back to home">&larr;</a>
+    </div>
+    <nav class="topright">
+      <a href="HomePage.html" class="top-link" data-language="navHome">Home</a>
+      <a href="contact.html" class="top-link" data-language="contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- news feed: newest at the top. Copy one .news-item block to add another update. -->
+  <main class="news">
+
+    <article class="news-item">
+      <p class="news-date" data-language="d4">July 29, 2026</p>
+      <p class="news-body" data-language="b4">Write your latest update here — what you changed, shipped, or added.</p>
+    </article>
+
+    <article class="news-item">
+      <p class="news-date" data-language="d3">03 Aug 2026</p>
+      <p class="news-body" data-language="b3">Set a section called "She", but still no idea how to properly describe myself in detail after thinking about it for a long time. Putting it aside for now...</p>
+    </article>
+
+    <article class="news-item">
+      <p class="news-date" data-language="d2">29 Jul 2026</p>
+      <p class="news-body" data-language="b2">Pulling an all-nighter to create this website, with many ideas to discuss with AI^^.</p>
+    </article>
+
+    <article class="news-item">
+      <p class="news-date" data-language="d1">27 Jul 2026</p>
+      <p class="news-body" data-language="b1">Finally starting to design this website!!! Still brainstorming...(checking out how others have done it.</p>
+    </article>
+
+  </main>
+
+
+
+  <!-- language switcher -->
+    <nav class="lang-bar" aria-label="language">
+        <div class="lang-menu" id="langMenu" hidden>
+        <button class="lang-link current" data-lang="en-GB">English</button>
+        <button class="lang-link" data-lang="fr-FR">Français</button>
+        <button class="lang-link" data-lang="zh-Hans">简体中文</button>
+        <button class="lang-link" data-lang="zh-Hant">繁體中文</button>
+        </div>
+    <button class="lang-link" id="langToggle" data-language="language" aria-expanded="false">Language</button>
+  </nav>
+
+  <!-- site-wide translator: all translations live in language.js, including the code block -->
+  <script src="../language.js"></script>
+  <script>
+  (function(){
+    "use strict";
+
+    var toggle = document.getElementById("langToggle");
+    var menu   = document.getElementById("langMenu");
+
+    function markCurrent(code){
+      document.querySelectorAll(".lang-menu .lang-link[data-lang]").forEach(function(btn){
+        btn.classList.toggle("current", btn.getAttribute("data-lang") === code);
+      });
+    }
+
+    toggle.addEventListener("click", function(){
+      var willOpen = menu.hidden;
+      menu.hidden = !willOpen;
+      toggle.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    menu.querySelectorAll(".lang-link[data-lang]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var code = btn.getAttribute("data-lang");
+        setLanguage(code);
+        markCurrent(code);
+        menu.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    document.addEventListener("click", function(e){
+      if (!e.target.closest(".lang-bar") && !menu.hidden){
+        menu.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    // language.js applies the saved/detected language on DOMContentLoaded; just sync the menu highlight
+    document.addEventListener("DOMContentLoaded", function(){
+      var active = (window.getSavedLanguage && getSavedLanguage())
+                || (window.detectLanguage && detectLanguage())
+                || "en-GB";
+      markCurrent(active);
+    });
+  })();
+  </script>
+
+  <!-- <script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const feed = document.querySelector(".news");
+    [...feed.querySelectorAll(".news-item")]
+      .sort((a, b) => b.dataset.date.localeCompare(a.dataset.date))
+      .forEach(item => feed.appendChild(item));
+  });
+  </script> -->
+
+
+<script src="../player.js"></script>
+</body>
+</html>

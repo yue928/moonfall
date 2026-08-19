@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-language="portfolio">Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=WindSong&display=swap" rel="stylesheet">
+
+
+<link href="https://fonts.googleapis.com/css2?family=Long+Cang&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../player.css">
+<style>
+html[lang="zh-Hans"]{
+  --display:'Long Cang', "Fraunces", Georgia, "Times New Roman", serif;
+  --ui:'Long Cang', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display:'Long Cang', 'Fraunces', Georgia, serif;
+  --font-body:'Long Cang', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html[lang="zh-Hant"]{
+  --display:'Iansui', "Fraunces", Georgia, "Times New Roman", serif;
+  --ui:'Iansui', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display:'Iansui', 'Fraunces', Georgia, serif;
+  --font-body:'Iansui', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+  :root{
+    --paper:#272727;
+    --ink:#F7F7F7;
+    --hair:#F7F7F71f;
+    --ease:cubic-bezier(.16,1,.3,1);
+    --display:"WindSong", "Fraunces", Georgia, "Times New Roman", serif;
+    --ui:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--ui);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:40;
+    display:flex;align-items:flex-start;justify-content:space-between;
+    padding:clamp(20px,3vw,34px) clamp(22px,3.4vw,44px);
+  }
+  .mark{
+    font-family:var(--ui);font-weight:500;font-size:.72rem;
+    text-transform:uppercase;letter-spacing:.22em;
+    text-decoration:none;color:var(--ink);white-space:nowrap;
+    padding:6px 2px;
+  }
+  .brand-row{display:flex;flex-direction:column;align-items:flex-start;gap:6px;}
+  .back-link{
+    font-family:var(--ui);font-size:1rem;font-weight:500;
+    text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;
+    transition:transform .2s var(--ease);
+  }
+  .back-link:hover{transform:translateX(-3px);}
+  .topright{display:flex;gap:clamp(16px,2.4vw,30px)}
+  .top-link{
+    background:none;border:0;cursor:pointer;color:var(--ink);text-decoration:none;
+    font-family:var(--ui);font-size:.72rem;font-weight:500;
+    text-transform:uppercase;letter-spacing:.22em;
+    padding:6px 2px;position:relative;
+  }
+  .top-link::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+    background:var(--ink);transform:scaleX(0);transform-origin:right;
+    transition:transform .5s var(--ease);
+  }
+  .top-link:hover::after{transform:scaleX(1);transform-origin:left}
+
+  /* ---------- phone (matches HomePage breakpoint) ---------- */
+  @media (max-width:640px){
+    .mark, .top-link{letter-spacing:.14em}
+  }
+  @media (max-width:480px){
+    .topbar{padding-left:18px;padding-right:18px;gap:12px}
+    .topright{gap:10px}
+    .mark, .top-link{letter-spacing:.08em;font-size:.66rem}
+  }
+
+  /* ---------- page ---------- */
+  .showcase-page{
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;
+    gap:clamp(36px,5vw,56px);
+    padding:clamp(96px,15vh,160px) clamp(18px,5vw,70px) 100px;
+    opacity:0; transform:translateY(16px);
+    transition:opacity .7s var(--ease), transform .7s var(--ease);
+  }
+  body.ready .showcase-page{opacity:1;transform:none}
+
+  .page-head{max-width:640px;text-align:center;}
+  .page-head h1{
+    font-family:var(--display);font-weight:300;
+    font-size:clamp(2.4rem,7vw,4rem); letter-spacing:-.01em; margin-bottom:.4em;
+  }
+  .page-head p{font-size:1rem;opacity:.65;max-width:48ch;margin:0 auto;}
+
+  /* ---------- showcase cabinet: white outer case + tilted, recessed interior for real depth ---------- */
+  .showcase{
+    width:100%;max-width:900px;
+    background:linear-gradient(165deg,#ffffff,#f3f1ea);
+    border-radius:16px;
+    padding:clamp(14px,2.2vw,24px);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.9) inset,
+      0 70px 130px -50px rgba(0,0,0,.6),
+      0 24px 48px -28px rgba(0,0,0,.5),
+      0 0 90px -10px rgba(247,247,247,.08);
+    perspective:1600px;
+  }
+  .showcase-interior{
+    display:flex;flex-direction:column;
+    gap:clamp(20px,3vw,32px);
+    background:linear-gradient(180deg,#EEEADB,#E7E2D0);
+    border-radius:8px;
+    padding:clamp(20px,3vw,30px) clamp(12px,2.2vw,24px) clamp(8px,1.4vw,14px);
+    box-shadow:
+      inset 0 16px 28px -8px rgba(22,20,16,.18),
+      inset 0 -10px 22px -8px rgba(22,20,16,.10),
+      inset 0 0 0 1px rgba(22,20,16,.05);
+    transform:rotateX(6deg);
+    transform-origin:50% 0%;
+  }
+
+  .shelf{display:flex;flex-direction:column;}
+  .shelf-folders{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:clamp(10px,1.6vw,18px);
+    padding:0 clamp(4px,1vw,10px) clamp(16px,2.2vw,22px);
+    align-items:end;justify-items:center;
+  }
+  .shelf-plank{
+    position:relative;
+    height:11px;
+    border-radius:2px;
+    background:linear-gradient(180deg,#fdfcf9,#d9d4c3);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.8) inset,
+      0 14px 22px -10px rgba(22,20,16,.35),
+      0 2px 3px rgba(22,20,16,.18);
+  }
+  .shelf-plank::after{ /* the shelf's front edge, so it reads as a solid plank rather than a flat line */
+    content:"";
+    position:absolute;left:0;right:0;top:100%;
+    height:5px;
+    background:linear-gradient(180deg,#cfc9b6,#bdb6a0);
+    border-radius:0 0 2px 2px;
+  }
+
+  /* ---------- folder + memo (small, light-blue, tucked into the cupboard cell) ---------- */
+  .folder-slot{
+    position:relative;
+    width:100%;max-width:104px;
+    display:flex;flex-direction:column;align-items:center;
+    text-decoration:none;color:var(--ink);
+    padding-bottom:20px; /* room for the memo to peek below the folder */
+  }
+  .folder{
+    position:relative;
+    width:100%;aspect-ratio:5/4;
+    background:linear-gradient(155deg,#EBF5FD,#C6E2F5);
+    border-radius:3px 10px 8px 8px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.75) inset,
+      0 10px 16px -8px rgba(24,58,90,.32),
+      0 3px 5px rgba(24,58,90,.16);
+    transition:transform .35s var(--ease), box-shadow .35s var(--ease);
+  }
+  .folder::before{
+    content:"";
+    position:absolute;top:-7px;left:9%;
+    width:40%;height:9px;
+    background:inherit;
+    border-radius:5px 5px 0 0;
+    box-shadow:0 1px 0 rgba(255,255,255,.75) inset;
+  }
+  .folder-slot:nth-child(4n+1) .folder{transform:rotate(-1.6deg)}
+  .folder-slot:nth-child(4n+2) .folder{transform:rotate(1deg)}
+  .folder-slot:nth-child(4n+3) .folder{transform:rotate(-.8deg)}
+  .folder-slot:nth-child(4n)   .folder{transform:rotate(1.6deg)}
+  .folder-slot:hover .folder,
+  .folder-slot:focus-visible .folder{
+    transform:translateY(-8px) rotate(0deg);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.75) inset,
+      0 20px 26px -10px rgba(24,58,90,.36),
+      0 6px 10px rgba(24,58,90,.18);
+  }
+
+  .memo{
+    position:absolute;bottom:0;right:2%;
+    max-width:88%;
+    background:#F3E7B8;color:#3a3020;
+    font-family:var(--ui);font-size:.62rem;font-weight:600;
+    letter-spacing:.01em;line-height:1.25;
+    padding:5px 8px;border-radius:2px;
+    box-shadow:0 7px 10px -5px rgba(22,20,16,.32), 0 1px 0 rgba(255,255,255,.5) inset;
+    transform:rotate(3deg);
+    transition:transform .35s var(--ease);
+  }
+  .folder-slot:hover .memo,
+  .folder-slot:focus-visible .memo{transform:rotate(0deg) translateY(-2px)}
+
+  /* ---------- empty shelf ---------- */
+  .shelf--empty .shelf-folders{
+    grid-template-columns:1fr;
+    min-height:56px;
+    align-items:center;justify-items:center;
+    padding-bottom:clamp(16px,2.2vw,22px);
+  }
+  .shelf-note{
+    font-family:var(--display);font-style:italic;font-weight:300;
+    opacity:.4;font-size:clamp(1rem,2vw,1.2rem);
+  }
+
+  /* ---------- language switcher ---------- */
+  .lang-bar{
+    position:fixed;left:clamp(22px,3.4vw,44px);bottom:clamp(20px,3vw,34px);z-index:40;
+    display:flex;flex-direction:column;align-items:flex-start;
+    opacity:0;transition:opacity .9s var(--ease);transition-delay:.4s;
+  }
+  body.ready .lang-bar{opacity:1}
+  .lang-menu{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;}
+  .lang-menu[hidden]{display:none;}
+  .lang-link{
+    background:none;border:0;cursor:pointer;color:var(--ink);
+    font-family:var(--ui);font-size:.72rem;font-weight:500;letter-spacing:.1em;
+    padding:4px 1px;position:relative;opacity:.45;
+    transition:opacity .3s var(--ease);
+  }
+  .lang-link:hover{opacity:.85}
+  #langToggle{opacity:.85}
+  .lang-link.current{opacity:1}
+  .lang-link.current::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ink);
+  }
+
+  /* ---------- phone: each 4-folder shelf wraps into two rows of two ---------- */
+  @media (max-width:640px){
+    .shelf-folders{grid-template-columns:repeat(2,1fr);gap:26px 16px;}
+    .memo{font-size:.64rem}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition-duration:.001s!important}
+    body .showcase-page{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand-row">
+      <button class="mark" id="yueToggle"><span data-language="name1">YUE</span></button>
+      <a href="./HomePage.html" class="back-link" aria-label="Back to home">&larr;</a>
+    </div>
+    <nav class="topright">
+      <a href="./Info.html" class="top-link" data-language="info">Info</a>
+      <a href="./contact.html" class="top-link" data-language="contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="showcase-page">
+    <div class="page-head">
+      <h1 data-language="portfolio">Portfolio</h1>
+      <p data-language="portolio.intro">A shelf of things I've made — some tidy, some still taking shape.</p>
+    </div>
+
+    <section class="showcase" aria-label="Portfolio shelves">
+     <div class="showcase-interior">
+
+      <!-- shelf 1 -->
+      <div class="shelf">
+        <div class="shelf-folders">
+          <a class="folder-slot" href="./P1.html">
+            <span class="folder"></span>
+            <span class="memo" data-language="project.p1.title">Defect Detection</span>
+          </a>
+          <a class="folder-slot" href="./P2.html">
+            <span class="folder"></span>
+            <span class="memo" data-language="project.p2.title">Project 02</span>
+          </a>
+          <a class="folder-slot" href="./P3.html">
+            <span class="folder"></span>
+            <span class="memo" data-language="project.p3.title">Project 03</span>
+          </a>
+          <a class="folder-slot" href="./P4.html">
+            <span class="folder"></span>
+            <span class="memo" data-language="project.p4.title">Project 04</span>
+          </a>
+        </div>
+        <div class="shelf-plank"></div>
+      </div>
+
+      <!-- shelf 2 -->
+      <div class="shelf">
+        <div class="shelf-folders">
+          <a class="folder-slot" href="./P5.html">
+            <span class="folder"></span>
+            <span class="memo" data-language="project.p5.title">Project 05</span>
+          </a>
+          <a class="folder-slot" href="./P6.html">
+            <span class="folder"></span>
+            <span class="memo" data-language="project.p6.title">Project 06</span>
+          </a>
+          <a class="folder-slot" href="./P7.html">
+            <span class="folder"></span>
+            <span class="memo" data-language="project.p7.title">Project 07</span>
+          </a>
+          <a class="folder-slot" href="./P8.html">
+            <span class="folder"></span>
+            <span class="memo" data-language="project.p8.title">Project 08</span>
+          </a>
+        </div>
+        <div class="shelf-plank"></div>
+      </div>
+
+      <!-- shelf 3: reserved for future projects -->
+      <div class="shelf shelf--empty">
+        <div class="shelf-folders">
+          <p class="shelf-note" data-language="project.moreSoon">More shelves soon.</p>
+        </div>
+        <div class="shelf-plank"></div>
+      </div>
+
+     </div>
+    </section>
+  </main>
+
+  <nav class="lang-bar" aria-label="language">
+    <div class="lang-menu" id="langMenu" hidden>
+      <button class="lang-link current" data-lang="en-GB">English</button>
+      <button class="lang-link" data-lang="fr-FR">Français</button>
+      <button class="lang-link" data-lang="zh-Hans">简体中文</button>
+      <button class="lang-link" data-lang="zh-Hant">繁體中文</button>
+    </div>
+    <button class="lang-link" id="langToggle" data-language="language" aria-expanded="false">Language</button>
+  </nav>
+
+<script src="../language.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var toggle = document.getElementById("langToggle");
+  var menu   = document.getElementById("langMenu");
+
+  function markCurrent(code){
+    document.querySelectorAll(".lang-menu .lang-link[data-lang]").forEach(function(btn){
+      btn.classList.toggle("current", btn.getAttribute("data-lang") === code);
+    });
+  }
+
+  toggle.addEventListener("click", function(){
+    var willOpen = menu.hidden;
+    menu.hidden = !willOpen;
+    toggle.setAttribute("aria-expanded", String(willOpen));
+  });
+
+  menu.querySelectorAll(".lang-link[data-lang]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var code = btn.getAttribute("data-lang");
+      setLanguage(code);
+      markCurrent(code);
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  document.addEventListener("click", function(e){
+    if (!e.target.closest(".lang-bar") && !menu.hidden){
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", function(){
+    var active = (window.getSavedLanguage && getSavedLanguage())
+              || (window.detectLanguage && detectLanguage())
+              || "en-GB";
+    markCurrent(active);
+  });
+
+  requestAnimationFrame(function(){ document.body.classList.add("ready"); });
+})();
+</script>
+<script src="../player.js"></script>
+</body>
+</html>

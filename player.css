@@ -1,0 +1,140 @@
+/* ==========================================================================
+   Shared music player — loaded on every page alongside player.js.
+   Built by player.js at runtime, so this file only needs the styles;
+   no markup lives in any individual page.
+
+   Relies on tokens every page already defines in its own :root
+   (--paper, --ink, --ease, --display, --ui). --hair / --wave-blue /
+   --wave-glow are only defined on some pages (added for HomePage's nav
+   hover effects), so those are given inline fallbacks below to keep this
+   file self-sufficient on pages that don't happen to define them.
+   ========================================================================== */
+
+.player-overlay{
+  position:fixed;inset:0;z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+}
+.player-overlay[hidden]{display:none}
+.player-backdrop{
+  position:absolute;inset:0;
+  background:rgba(8,8,8,.72);backdrop-filter:blur(6px);
+  opacity:0;transition:opacity .4s var(--ease);
+}
+.player-overlay.show .player-backdrop{opacity:1}
+.player-panel{
+  position:relative;z-index:1;
+  width:min(78vw,300px);max-height:88vh;overflow-y:auto;
+  scrollbar-width:none;-ms-overflow-style:none;
+  background:#1e1e1e;border:1px solid var(--hair, #f7f7f71f);border-radius:16px;
+  padding:22px 20px 16px;
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.03);
+  opacity:0;transform:translateY(18px) scale(.97);
+  transition:opacity .45s var(--ease), transform .45s var(--ease);
+  font-family:var(--ui);color:var(--ink);
+}
+.player-panel::-webkit-scrollbar{display:none}
+.player-overlay.show .player-panel{opacity:1;transform:none}
+.player-close{
+  position:absolute;top:11px;right:11px;width:24px;height:24px;border-radius:50%;
+  background:none;border:1px solid var(--hair, #f7f7f71f);color:var(--ink);cursor:pointer;
+  font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;
+  transition:background .2s var(--ease);
+}
+.player-close:hover{background:var(--hair, #f7f7f71f)}
+
+.player-deck{position:relative;width:min(36vw,132px);height:min(36vw,132px);margin:3px auto 16px}
+.tonearm-pivot{position:absolute;top:2%;right:0%;width:0;height:0}
+.vinyl{
+  position:absolute;inset:0;border-radius:50%;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, #121212 0 2px, #1c1c1c 2px 4px),
+    radial-gradient(circle at 35% 30%, #333 0%, #0b0b0b 72%);
+  box-shadow:0 16px 34px -12px rgba(0,0,0,.65), inset 0 0 0 1px rgba(255,255,255,.05);
+  animation:vinylSpin 2.8s linear infinite;animation-play-state:paused;
+}
+.player-overlay.playing .vinyl{animation-play-state:running}
+@keyframes vinylSpin{to{transform:rotate(360deg)}}
+.vinyl-label{
+  position:absolute;left:50%;top:50%;width:34%;height:34%;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #4a4a4a, #181818 78%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08);
+}
+.vinyl-label svg{width:48%;height:48%;filter:drop-shadow(0 0 6px var(--wave-glow, rgba(95,180,232,.55)))}
+.vinyl-label rect.moon{fill:var(--wave-blue, #5FB4E8)}
+.vinyl-spindle{
+  position:absolute;left:50%;top:50%;width:6px;height:6px;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:var(--paper);box-shadow:0 0 0 1px var(--hair, #f7f7f71f);z-index:2;
+}
+.tonearm{
+  position:absolute;top:2%;right:0%;width:3px;height:56%;
+  transform-origin:top center;transform:rotate(2deg);
+  transition:transform .18s linear;touch-action:none;
+}
+.player-overlay.dragging-arm .tonearm{transition:none}
+.tonearm-body{
+  position:absolute;top:0;left:50%;width:3px;height:100%;
+  transform:translateX(-50%);border-radius:2px;
+  background:linear-gradient(var(--ink),var(--hair, #f7f7f71f));
+}
+.tonearm-counterweight{
+  position:absolute;top:-6px;left:50%;width:11px;height:11px;
+  transform:translateX(-50%);border-radius:50%;background:var(--ink);opacity:.9;
+}
+.tonearm-pin{
+  position:absolute;left:50%;bottom:-6px;width:14px;height:14px;
+  transform:translateX(-50%);border-radius:50%;
+  background:var(--wave-blue, #5FB4E8);cursor:grab;
+  box-shadow:0 0 0 3px rgba(95,180,232,.16), 0 0 10px var(--wave-glow, rgba(95,180,232,.55));
+}
+.tonearm-pin:active{cursor:grabbing}
+
+.player-info{text-align:center;margin-bottom:10px}
+.player-title{font-family:var(--display);font-weight:400;font-size:1rem}
+.player-artist{font-size:.72rem;opacity:.55;margin-top:2px}
+.player-progress{
+  position:relative;height:3px;border-radius:2px;background:var(--hair, #f7f7f71f);
+  margin:12px 0 5px;cursor:pointer;
+}
+.player-progress-fill{
+  position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:2px;
+  background:var(--wave-blue, #5FB4E8);box-shadow:0 0 8px var(--wave-glow, rgba(95,180,232,.55));
+}
+.player-time{display:flex;justify-content:space-between;font-size:.66rem;opacity:.5;font-family:var(--ui)}
+
+.player-list{list-style:none;border-top:1px solid var(--hair, #f7f7f71f);margin-top:14px;padding-top:7px}
+.player-track{
+  display:flex;align-items:baseline;gap:8px;
+  width:100%;background:none;border:0;color:var(--ink);cursor:pointer;
+  padding:7px 5px;border-radius:7px;text-align:left;
+  font-family:var(--ui);font-size:.76rem;opacity:.65;
+  transition:opacity .2s var(--ease),background .2s var(--ease);
+}
+.player-track:hover{opacity:1;background:var(--hair, #f7f7f71f)}
+.player-track.active{opacity:1;color:var(--wave-blue, #5FB4E8)}
+.player-track-num{font-size:.63rem;opacity:.6;font-family:var(--ui);width:1.4em;flex:none}
+.player-track-artist{opacity:.5;font-size:.67rem;margin-left:auto;flex:none}
+
+/* the "YUE" mark doubles as the player toggle everywhere; make sure it always
+   looks/behaves like a button regardless of each page's own .mark rule */
+.mark{background:none;border:0;cursor:pointer}
+
+/* ambient "music is playing" cue on YUE itself, visible on any page even
+   before the panel is opened — this is what makes the player feel continuous
+   as you move between pages */
+.mark.player-active{
+  color:var(--wave-blue, #5FB4E8);
+  text-shadow:0 0 14px var(--wave-glow, rgba(95,180,232,.55));
+  transition:color .3s var(--ease), text-shadow .3s var(--ease);
+}
+
+@media (max-width:480px){
+  .player-panel{padding:26px 20px 18px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .vinyl{animation:none!important}
+}
