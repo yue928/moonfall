@@ -102,6 +102,8 @@ const translations = {
     "contact.form.message": "Message",
     "contact.form.messagePlaceholder": "Write your message here…",
     "contact.form.submit": "Send",
+    "contact.form.success": "Thanks — your message is on its way. I'll get back to you soon.",
+    "contact.form.error": "Something went wrong sending that. Please email me directly at",
     },
 
 
@@ -206,6 +208,8 @@ const translations = {
     "contact.form.message": "Message",
     "contact.form.messagePlaceholder": "Écrivez votre message ici…",
     "contact.form.submit": "Envoyer",
+    "contact.form.success": "Merci — votre message est en route. Je vous répondrai bientôt.",
+    "contact.form.error": "Une erreur est survenue lors de l'envoi. Merci de m'écrire directement à",
   },
  
 
@@ -309,6 +313,8 @@ const translations = {
     "contact.form.message": "留言",
     "contact.form.messagePlaceholder": "在此写下你的留言…",
     "contact.form.submit": "发送",
+    "contact.form.success": "谢谢，你的留言已发送，我会尽快回复你。",
+    "contact.form.error": "发送时出了点问题，请直接发邮件给我：",
   },
 
 
@@ -413,6 +419,8 @@ const translations = {
     "contact.form.message": "留言",
     "contact.form.messagePlaceholder": "在此寫下你的留言…",
     "contact.form.submit": "傳送",
+    "contact.form.success": "謝謝，你的留言已傳送，我會盡快回覆你。",
+    "contact.form.error": "傳送時出了點問題，請直接寄信給我：",
   }
 };
 

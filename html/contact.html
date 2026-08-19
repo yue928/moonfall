@@ -207,6 +207,7 @@ a{color:inherit;text-decoration:none;}
   opacity:0;transition:opacity .3s var(--ease);
 }
 .form-note.show{opacity:1;}
+.form-note.error{color:#E08C6C;}
 
 /* ===================== LANGUAGE BAR ===================== */
 .lang-bar{
@@ -314,7 +315,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
     <div class="form-inner">
       <h2 data-language="contact.form.title">Send a message</h2>
 
-      <form id="contactForm" novalidate>
+      <form id="contactForm" method="POST" action="https://formspree.io/f/YOUR_FORM_ID" novalidate>
         <div class="line-row">
           <div class="field">
             <label for="cfFirst"><span data-language="contact.form.firstName">First name</span><span class="req" aria-hidden="true">*</span></label>
@@ -376,26 +377,43 @@ document.body.classList.add('ready');
   document.getElementById('linkInsta').href   = LINKS.insta;
   document.getElementById('linkYoutube').href = LINKS.youtube;
 
-  /* ---------- message form: opens the visitor's own mail client, pre-filled
-     (this is a static site with no backend, so there's nowhere else for a
-     "submit" to actually go) ---------- */
+  /* ---------- message form: posted to Formspree (static site, no backend of
+     its own) — swap the form's action="" above for your real endpoint from
+     https://formspree.io once you've created one. Falls back to a mailto:
+     link in the status note if the request fails for any reason. ---------- */
   var form = document.getElementById('contactForm');
   var note = document.getElementById('formNote');
+  var submitBtn = form.querySelector('.submit-btn');
+
+  function noteText(key){
+    var lang = document.documentElement.lang || "en-GB";
+    var dict = (window.translations && translations[lang]) || {};
+    return dict[key] || translations["en-GB"][key];
+  }
+
   form.addEventListener('submit', function(e){
     e.preventDefault();
     if (!form.checkValidity()){ form.reportValidity(); return; }
 
-    var first = form.firstName.value.trim();
-    var last  = form.lastName.value.trim();
-    var email = form.email.value.trim();
-    var msg   = form.message.value.trim();
-    var fullName = last ? (first + " " + last) : first;
+    submitBtn.disabled = true;
+    note.classList.remove("error");
+    note.classList.add("show");
+    note.textContent = "";
 
-    var subject = encodeURIComponent("Message from " + fullName);
-    var body = encodeURIComponent(
-      "From: " + fullName + "\nEmail: " + email + "\n\n" + msg
-    );
-    window.location.href = "mailto:" + LINKS.email + "?subject=" + subject + "&body=" + body;
+    fetch(form.action, {
+      method: "POST",
+      headers: { "Accept": "application/json" },
+      body: new FormData(form)
+    }).then(function(res){
+      if (!res.ok) throw new Error("submit failed");
+      form.reset();
+      note.textContent = noteText("contact.form.success");
+    }).catch(function(){
+      note.classList.add("error");
+      note.textContent = noteText("contact.form.error") + " " + LINKS.email;
+    }).finally(function(){
+      submitBtn.disabled = false;
+    });
   });
 })();
 </script>
