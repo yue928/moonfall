@@ -21,7 +21,7 @@
   "use strict";
 
   var TRACKS = [
-    { title:"Add your track 1", artist:"Artist name", src:"../music/track-1.mp3" },
+    { title:"Pain", artist:"Ha Hyun Sang", src:"../music/track-1.mp3" },
     { title:"Add your track 2", artist:"Artist name", src:"../music/track-2.mp3" },
     { title:"Add your track 3", artist:"Artist name", src:"../music/track-3.mp3" },
     { title:"Add your track 4", artist:"Artist name", src:"../music/track-4.mp3" },
