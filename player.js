@@ -21,8 +21,8 @@
   "use strict";
 
   var TRACKS = [
-    { title:"Pain", artist:"Ha Hyun Sang", src:"../music/track-1.mp3" },
-    { title:"Add your track 2", artist:"Artist name", src:"../music/track-2.mp3" },
+    { title:"Pain", artist:"하현상", src:"../music/Ha Hyun Sang - Pain (SPOTISAVER).mp3" },
+    { title:"灯笼", artist:"仇依文", src:"../music/灯笼 - 仇依文.mp3" },
     { title:"Add your track 3", artist:"Artist name", src:"../music/track-3.mp3" },
     { title:"Add your track 4", artist:"Artist name", src:"../music/track-4.mp3" },
     { title:"Add your track 5", artist:"Artist name", src:"../music/track-5.mp3" }
