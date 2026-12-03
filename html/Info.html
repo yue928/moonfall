@@ -11,7 +11,7 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Long+Cang&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../player.css">
+<link rel="stylesheet" href="../css/player.css">
 <style>
 html[lang="zh-Hans"]{
   --display:'Long Cang', "Fraunces", Georgia, "Times New Roman", serif;
@@ -307,7 +307,7 @@ html[lang="zh-Hant"] body,html[lang="zh-Hant"] .zh{
   </nav>
 
   <!-- site-wide translator: all translations live in language.js, including the code block -->
-  <script src="../language.js"></script>
+  <script src="../js/language.js"></script>
   <script>
   (function(){
     "use strict";
@@ -354,6 +354,151 @@ html[lang="zh-Hant"] body,html[lang="zh-Hant"] .zh{
   })();
   </script>
 
-<script src="../player.js"></script>
+<script src="../js/player.js"></script>
+
+<!-- code-panel scramble: hovering the mouse across a line of the "code" briefly
+     scrambles that line's characters into random glyphs/colors before settling
+     back, like a decode/glitch reveal. -->
+<script>
+(function(){
+  "use strict";
+
+  var codeEl = document.getElementById("code-py");
+  if (!codeEl) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var CHARS  = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*_-+=<>[]{}/|~";
+  var COLORS = ["var(--syn-keyword)","var(--syn-type)","var(--syn-string)","var(--syn-number)",
+                "var(--syn-name)","var(--syn-pre)","var(--copper)","var(--teal)"];
+
+  function randChar(){  return CHARS[(Math.random() * CHARS.length) | 0]; }
+  function randColor(){ return COLORS[(Math.random() * COLORS.length) | 0]; }
+
+  // Splits every non-space text node inside `line` into its own <span class="scr-char">,
+  // leaving the surrounding elements untouched — so scrambling never disturbs the
+  // .k/.t/.s/.n/.f/.pp syntax classes or the data-language spans nested inside.
+  function wrapLine(line){
+    if (line.dataset.scrWrapped) return;
+    (function walk(node){
+      var child = node.firstChild;
+      while (child){
+        var next = child.nextSibling;
+        if (child.nodeType === 3 && child.nodeValue){
+          var frag = document.createDocumentFragment();
+          for (var i = 0; i < child.nodeValue.length; i++){
+            var ch = child.nodeValue[i];
+            if (ch === " "){
+              frag.appendChild(document.createTextNode(ch));
+            } else {
+              var span = document.createElement("span");
+              span.className = "scr-char";
+              span.textContent = ch;
+              frag.appendChild(span);
+            }
+          }
+          node.replaceChild(frag, child);
+        } else if (child.nodeType === 1){
+          walk(child);
+        }
+        child = next;
+      }
+    })(line);
+    line.dataset.scrWrapped = "1";
+  }
+
+  var IN_DURATION  = 1000; // ms — scrambling in, then it freezes and holds
+  var OUT_DURATION = 700;  // ms — settling back to the real text
+  var FLICKER_STEP = 90;   // ms between glyph swaps per character — slow enough to read
+
+  var animating   = new WeakSet();          // line -> mid-animation, ignore re-triggers
+  var lineState   = new WeakMap();          // line -> "scrambled" once it's holding (absent/"idle" otherwise)
+  var originalsOf = new WeakMap();          // line -> real characters, captured just before scrambling in
+
+  // Runs the shared left-to-right wave: characters flicker through random glyphs
+  // (throttled to FLICKER_STEP so it reads instead of blurring) until each one's
+  // turn comes up, then `finalize` locks it in for good.
+  function runWave(chars, duration, finalize, onDone){
+    var start = null;
+    var lastFlicker = chars.map(function(){ return -Infinity; });
+    function frame(now){
+      if (start === null) start = now;
+      var t = Math.min(1, (now - start) / duration);
+      var lockedCount = Math.floor(t * chars.length);
+      chars.forEach(function(c, i){
+        if (i < lockedCount){
+          finalize(c, i);
+        } else if (now - lastFlicker[i] >= FLICKER_STEP){
+          c.textContent = randChar();
+          c.style.color = randColor();
+          lastFlicker[i] = now;
+        }
+      });
+      if (t < 1){
+        requestAnimationFrame(frame);
+      } else {
+        chars.forEach(finalize);
+        onDone();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // First crossing: scramble in and freeze there (holds until crossed again).
+  function scrambleIn(line){
+    wrapLine(line);
+    var chars = Array.prototype.slice.call(line.querySelectorAll(".scr-char"));
+    if (!chars.length || animating.has(line)) return;
+    animating.add(line);
+    originalsOf.set(line, chars.map(function(c){ return c.textContent; }));
+    runWave(chars, IN_DURATION, function(c){
+      c.textContent = randChar();
+      c.style.color = randColor();
+    }, function(){
+      animating.delete(line);
+      lineState.set(line, "scrambled");
+    });
+  }
+
+  // Second crossing: settle back to the real text.
+  function revealOut(line){
+    var chars = Array.prototype.slice.call(line.querySelectorAll(".scr-char"));
+    var originals = originalsOf.get(line) || [];
+    if (!chars.length || animating.has(line)) return;
+    animating.add(line);
+    runWave(chars, OUT_DURATION, function(c, i){
+      c.textContent = originals[i] !== undefined ? originals[i] : c.textContent;
+      c.style.color = "";
+    }, function(){
+      animating.delete(line);
+      lineState.set(line, "idle");
+    });
+  }
+
+  function toggleLine(line){
+    if (animating.has(line)) return; // let the current animation finish first
+    if (lineState.get(line) === "scrambled") revealOut(line);
+    else scrambleIn(line);
+  }
+
+  // Trigger whenever the pointer crosses from one code line into another.
+  var lastLine = null;
+  codeEl.addEventListener("mousemove", function(e){
+    var lines = codeEl.querySelectorAll(".line");
+    var hit = null;
+    for (var i = 0; i < lines.length; i++){
+      if (!lines[i].textContent.trim()) continue;
+      var r = lines[i].getBoundingClientRect();
+      if (e.clientY >= r.top && e.clientY <= r.bottom){ hit = lines[i]; break; }
+    }
+    if (hit && hit !== lastLine){
+      lastLine = hit;
+      toggleLine(hit);
+    } else if (!hit){
+      lastLine = null;
+    }
+  });
+  codeEl.addEventListener("mouseleave", function(){ lastLine = null; });
+})();
+</script>
 </body>
 </html>

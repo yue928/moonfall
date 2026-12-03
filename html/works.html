@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-language="works">Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=WindSong&display=swap" rel="stylesheet">
+
+
+<link href="https://fonts.googleapis.com/css2?family=Long+Cang&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/player.css">
+<link rel="stylesheet" href="../css/works.css">
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <defs>
+      <clipPath id="clipCaseBack" clipPathUnits="objectBoundingBox">
+        <path d="M0.017 0 L0.983 0 Q1 0 1 0.013 L1 0.357 Q1 0.37 0.983 0.37 L0.967 0.37 Q0.95 0.37 0.95 0.383 L0.95 0.987 Q0.95 1 0.933 1 L0.017 1 Q0 1 0 0.987 L0 0.013 Q0 0 0.017 0 Z"/>
+      </clipPath>
+      <clipPath id="clipCaseFace" clipPathUnits="objectBoundingBox">
+        <path d="M0.017 0 L0.933 0 Q0.95 0 0.95 0.013 L0.95 0.387 Q0.95 0.4 0.967 0.4 L0.983 0.4 Q1 0.4 1 0.413 L1 0.987 Q1 1 0.983 1 L0.017 1 Q0 1 0 0.987 L0 0.013 Q0 0 0.017 0 Z"/>
+      </clipPath>
+      <clipPath id="clipSpreadLeftDesktop" clipPathUnits="objectBoundingBox">
+        <path d="M0.061 0 L0.989 0 Q1 0 1 0.008 L1 0.992 Q1 1 0.989 1 L0.011 1 Q0 1 0 0.992 L0 0.408 Q0 0.4 0.011 0.4 L0.039 0.4 Q0.05 0.4 0.05 0.392 L0.05 0.008 Q0.05 0 0.061 0 Z"/>
+      </clipPath>
+      <clipPath id="clipSpreadRightDesktop" clipPathUnits="objectBoundingBox">
+        <path d="M0.011 0 L0.989 0 Q1 0 1 0.008 L1 0.232 Q1 0.24 0.989 0.24 L0.961 0.24 Q0.95 0.24 0.95 0.248 L0.95 0.992 Q0.95 1 0.939 1 L0.011 1 Q0 1 0 0.992 L0 0.008 Q0 0 0.011 0 Z"/>
+      </clipPath>
+      <clipPath id="clipSpreadLeftMobile" clipPathUnits="objectBoundingBox">
+        <path d="M0.0095 0 L0.5905 0 Q0.6 0 0.6 0.0067 L0.6 0.0433 Q0.6 0.05 0.6095 0.05 L0.9905 0.05 Q1 0.05 1 0.0567 L1 0.9933 Q1 1 0.9905 1 L0.0095 1 Q0 1 0 0.9933 L0 0.0067 Q0 0 0.0095 0 Z"/>
+      </clipPath>
+      <clipPath id="clipSpreadRightMobile" clipPathUnits="objectBoundingBox">
+        <path d="M0.0095 0 L0.9905 0 Q1 0 1 0.0067 L1 0.9933 Q1 1 0.9905 1 L0.6395 1 Q0.63 1 0.63 0.9933 L0.63 0.9567 Q0.63 0.95 0.6205 0.95 L0.0095 0.95 Q0 0.95 0 0.9433 L0 0.0067 Q0 0 0.0095 0 Z"/>
+      </clipPath>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand-row">
+      <button class="mark" id="yueToggle"><span data-language="name1">YUE</span></button>
+      <a href="./HomePage.html" class="back-link" aria-label="Back to home">&larr;</a>
+    </div>
+    <nav class="topright">
+      <a href="./Info.html" class="top-link" data-language="info">Info</a>
+      <a href="./contact.html" class="top-link" data-language="contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="showcase-page">
+    <div class="page-head">
+      <h1 data-language="works">Works</h1>
+    </div>
+
+    <section class="file-room" aria-label="Project case files">
+      <div class="case-row" id="caseRow"></div>
+    </section>
+  </main>
+
+  <div class="case-overlay" id="caseOverlay" hidden>
+    <div class="case-overlay__backdrop" id="caseBackdrop"></div>
+    <button class="case-overlay__close" id="caseClose" aria-label="Close case">&times;</button>
+    <div class="spread" id="caseSpread"></div>
+  </div>
+
+  <div class="page-zoom" id="pageZoom" hidden>
+    <div class="page-zoom__backdrop" id="pageZoomBackdrop"></div>
+    <button class="page-zoom__close" id="pageZoomClose" aria-label="Close">&times;</button>
+    <div class="page-zoom__card" id="pageZoomCard"></div>
+  </div>
+
+  <nav class="lang-bar" aria-label="language">
+    <div class="lang-menu" id="langMenu" hidden>
+      <button class="lang-link current" data-lang="en-GB">English</button>
+      <button class="lang-link" data-lang="fr-FR">Français</button>
+      <button class="lang-link" data-lang="zh-Hans">简体中文</button>
+      <button class="lang-link" data-lang="zh-Hant">繁體中文</button>
+    </div>
+    <button class="lang-link" id="langToggle" data-language="language" aria-expanded="false">Language</button>
+  </nav>
+
+<script src="../js/language.js"></script>
+<script src="../js/works.js"></script>
+<script src="../js/player.js"></script>
+</body>
+</html>

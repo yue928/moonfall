@@ -12,19 +12,21 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Long+Cang&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../player.css">
+<link rel="stylesheet" href="../css/player.css">
 <style>
 html[lang="zh-Hans"]{
   --display:'Long Cang', "Fraunces", Georgia, "Times New Roman", serif;
   --ui:'Long Cang', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display:'Long Cang', 'Fraunces', Georgia, serif;
-  --font-body:'Long Cang', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* --font-body intentionally NOT overridden — article body text (.cat-head p)
+     inherits it via body{}, and should stay on the device's own default font
+     rather than the decorative title face. */
 }
 html[lang="zh-Hant"]{
   --display:'Iansui', "Fraunces", Georgia, "Times New Roman", serif;
   --ui:'Iansui', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display:'Iansui', 'Fraunces', Georgia, serif;
-  --font-body:'Iansui', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* --font-body intentionally NOT overridden — see zh-Hans block above */
 }
 :root{
   --paper:#272727;
@@ -140,8 +142,8 @@ img{display:block;width:100%;height:auto;}
   cursor:grab;
   touch-action:none;
   box-shadow:
-    0 0 0 1px rgba(85,179,164,.28),
-    0 0 32px -6px rgba(85,179,164,.35),
+    0 0 0 1px rgba(255,255,255,.18),
+    0 0 32px -6px rgba(255,255,255,.25),
     0 20px 44px -16px rgba(0,0,0,.6);
 }
 .globe-wrap.dragging{cursor:grabbing;}
@@ -189,7 +191,7 @@ img{display:block;width:100%;height:auto;}
   margin-bottom:clamp(56px,9vw,104px);
   scroll-margin-top:100px; 
 }
-.cat-head{max-width:min(880px,86%);margin-bottom:28px;}
+.cat-head{margin-bottom:28px;}
 .cat-head .eyebrow{
   font-family:var(--font-mono);
   font-size:11px;letter-spacing:.14em;text-transform:uppercase;
@@ -437,11 +439,10 @@ function initPage(){
   // (rotY/rotX), and returns a 3D point. x/y (scaled by the globe's on-screen
   // radius) become the 2D screen position; z tells us front/back — z > 0 means
   // this point is facing the viewer right now, z < 0 means it's round the back.
-  function project(lon, lat){
-    const l = lon * Math.PI / 180, p = lat * Math.PI / 180;
-    const x = Math.cos(p) * Math.cos(l);
-    const y = Math.sin(p);
-    const z = Math.cos(p) * Math.sin(l);
+  // Applies the current drag rotation (rotY/rotX) to a raw 3D vector — shared
+  // by project() below (surface points, radius 1) and the flight-arc sampling
+  // in draw() (points lifted off the surface, radius > 1).
+  function rotate3(x, y, z){
     const x1 = x * Math.cos(rotY) - z * Math.sin(rotY);
     const z1 = x * Math.sin(rotY) + z * Math.cos(rotY);
     const y1 = y;
@@ -451,6 +452,41 @@ function initPage(){
     // e.g. France would land left of the UK instead of right of it), so flip it
     // here once rather than at every place x is used below.
     return { x:-x1, y:y2, z:z2 };
+  }
+
+  function project(lon, lat){
+    const l = lon * Math.PI / 180, p = lat * Math.PI / 180;
+    const x = Math.cos(p) * Math.cos(l);
+    const y = Math.sin(p);
+    const z = Math.cos(p) * Math.sin(l);
+    return rotate3(x, y, z);
+  }
+
+  // decorative comet 
+  const COMET_MAX          = 3;
+  const COMET_REACH        = 1.35;        // how far past the circle's radius each end sits, so it enters/exits off the visible disc
+  const COMET_TRAIL        = 0.3;         // comet length, as a fraction of its own start-to-end path
+  const COMET_DURATION_MIN = 1600;        // ms
+  const COMET_DURATION_MAX = 2900;
+  const COMET_SPAWN_MIN    = 500;         // ms between spawn attempts
+  const COMET_SPAWN_MAX    = 1500;
+  const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let comets = [];      // active: {fromAngle, toAngle, start, duration}
+  let nextSpawnAt = 0;  // animTime threshold for the next spawn attempt
+
+  function spawnComet(now){
+    const fromAngle = Math.random() * Math.PI * 2;
+    // end angle separated by 90°-180° from the start, either direction — far
+    // enough that the comet reads as crossing the globe, never nearly the
+    // same point twice in a row, but still a different angle every time.
+    const sep = Math.PI/2 + Math.random() * Math.PI/2;
+    const toAngle = fromAngle + sep * (Math.random() < 0.5 ? 1 : -1);
+    return {
+      fromAngle, toAngle,
+      start: now,
+      duration: COMET_DURATION_MIN + Math.random() * (COMET_DURATION_MAX - COMET_DURATION_MIN)
+    };
   }
 
   let countries = null;
@@ -471,21 +507,22 @@ function initPage(){
   function draw(){
     const w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
+    ctx.setLineDash([]); // rings below set their own dash pattern — reset so it never leaks onto land/marker strokes
     if (!countries) return;
 
     const cx = w / 2, cy = h / 2;
     const R = Math.min(cx, cy) * zoom;
 
-    /* sea */
+    /* sea — translucent grey-white glass, letting the dark page show through */
     const sea = ctx.createRadialGradient(cx - R*0.3, cy - R*0.35, R*0.1, cx, cy, R);
-    sea.addColorStop(0,   '#eaf6fb');
-    sea.addColorStop(0.55,'#cfe9f5');
-    sea.addColorStop(1,   '#a8d3e3');
+    sea.addColorStop(0,   'rgba(235,238,242,.16)');
+    sea.addColorStop(0.55,'rgba(170,175,185,.08)');
+    sea.addColorStop(1,   'rgba(20,20,24,.04)');
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.fillStyle = sea; ctx.fill();
 
     /* land */
     ctx.lineWidth = Math.max(0.5, R * 0.0016);
-    ctx.strokeStyle = 'rgba(48,66,38,.4)';
+    ctx.strokeStyle = 'rgba(220,222,228,.35)';
 
     for (const feat of countries.features){
       const visited = VISITED_COUNTRY_NAMES.has(feat.properties.name);
@@ -509,7 +546,7 @@ function initPage(){
         }
         if (!any) continue;
 
-        ctx.fillStyle = visited ? '#a6d488' : '#d3ecc6';
+        ctx.fillStyle = visited ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.16)';
         ctx.fill(path);
         ctx.stroke(path);
       }
@@ -530,7 +567,7 @@ function initPage(){
       const isHover = hoveredId === pt.id;
       ctx.beginPath();
       ctx.arc(sx, sy, isHover ? R*0.028 : R*0.02, 0, Math.PI*2);
-      ctx.fillStyle = '#E0965C';
+      ctx.fillStyle = '#111214';
       ctx.fill();
       ctx.lineWidth = Math.max(1, R*0.006);
       ctx.strokeStyle = '#ffffff';
@@ -538,7 +575,7 @@ function initPage(){
       if (currentFilter === pt.id){
         ctx.beginPath();
         ctx.arc(sx, sy, R*0.045, 0, Math.PI*2);
-        ctx.strokeStyle = 'rgba(224,150,92,.55)';
+        ctx.strokeStyle = 'rgba(255,255,255,.55)';
         ctx.lineWidth = Math.max(1, R*0.005);
         ctx.stroke();
       }
@@ -546,16 +583,69 @@ function initPage(){
 
     /* limb shading, for a spherical feel */
     const shade = ctx.createRadialGradient(cx, cy, R*0.6, cx, cy, R);
-    shade.addColorStop(0, 'rgba(15,25,10,0)');
-    shade.addColorStop(1, 'rgba(15,25,10,.3)');
+    shade.addColorStop(0, 'rgba(10,10,12,0)');
+    shade.addColorStop(1, 'rgba(10,10,12,.4)');
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.fillStyle = shade; ctx.fill();
+
+    /* decorative comet pool — drawn last, above the limb shading. Each comet
+       grows out of its start point, glides as a fixed-length segment, then
+       shrinks into its end point and expires; spawning is independent and
+       randomly timed, so 1-3 can be mid-flight together without being
+       explicitly scheduled to overlap. */
+    if (!REDUCE_MOTION){
+      comets = comets.filter(c => animTime < c.start + c.duration);
+      if (animTime >= nextSpawnAt && comets.length < COMET_MAX){
+        comets.push(spawnComet(animTime));
+        nextSpawnAt = animTime + COMET_SPAWN_MIN + Math.random() * (COMET_SPAWN_MAX - COMET_SPAWN_MIN);
+      }
+
+      const D = R * COMET_REACH;
+      ctx.setLineDash([]);
+      ctx.lineWidth = Math.max(1, R*0.0035);
+      for (const c of comets){
+        const prog = (animTime - c.start) / c.duration; // 0..1 across this comet's life
+        const rawHead = prog * (1 + COMET_TRAIL);
+        const headT = Math.min(1, rawHead);
+        const tailT = Math.max(0, Math.min(1, rawHead - COMET_TRAIL));
+        if (tailT >= headT) continue;
+
+        const ax = cx + Math.cos(c.fromAngle)*D, ay = cy + Math.sin(c.fromAngle)*D;
+        const bx = cx + Math.cos(c.toAngle)*D,   by = cy + Math.sin(c.toAngle)*D;
+        const hx = ax + (bx-ax)*headT, hy = ay + (by-ay)*headT;
+        const tx = ax + (bx-ax)*tailT, ty = ay + (by-ay)*tailT;
+        const grad = ctx.createLinearGradient(tx, ty, hx, hy);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(1, 'rgba(255,255,255,.7)');
+        ctx.strokeStyle = grad;
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+      }
+    }
   }
 
+  /* animTime only advances via the rAF loop below; the comet sweep is fully
+     skipped in draw() when reduced motion is preferred, rather than shown
+     frozen mid-sweep. */
+  let animTime = 0;
   let drawScheduled = false;
   function scheduleDraw(){
     if (drawScheduled) return;
     drawScheduled = true;
     requestAnimationFrame(() => { drawScheduled = false; draw(); });
+  }
+
+  if (!REDUCE_MOTION){
+    let rafId = null;
+    function animate(now){
+      animTime = now;
+      draw();
+      rafId = requestAnimationFrame(animate);
+    }
+    rafId = requestAnimationFrame(animate);
+    // pause the loop while the globe is scrolled off-screen or the tab is hidden
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden){ if (rafId){ cancelAnimationFrame(rafId); rafId = null; } }
+      else if (!rafId){ rafId = requestAnimationFrame(animate); }
+    });
   }
 
   function toCanvasCoords(clientX, clientY){
@@ -736,7 +826,7 @@ document.addEventListener('keydown', e => {
 </nav>
 
 <!-- site-wide translator: all translations live in language.js -->
-<script src="../language.js"></script>
+<script src="../js/language.js"></script>
 <script>
 (function(){
   "use strict";
@@ -782,6 +872,6 @@ document.addEventListener('keydown', e => {
 })();
 </script>
 
-<script src="../player.js"></script>
+<script src="../js/player.js"></script>
 </body>
 </html>

@@ -11,19 +11,22 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Long+Cang&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../player.css">
+<link rel="stylesheet" href="../css/player.css">
 <style>
 html[lang="zh-Hans"]{
   --display:'Long Cang', "Fraunces", Georgia, "Times New Roman", serif;
   --ui:'Long Cang', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display:'Long Cang', 'Fraunces', Georgia, serif;
-  --font-body:'Long Cang', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* --font-body intentionally NOT overridden — body text and the form
+     input/textarea inherit it, and should stay on the device's own default
+     font (imagine typing a message into a cursive-font textarea) rather than
+     the decorative title face. */
 }
 html[lang="zh-Hant"]{
   --display:'Iansui', "Fraunces", Georgia, "Times New Roman", serif;
   --ui:'Iansui', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display:'Iansui', 'Fraunces', Georgia, serif;
-  --font-body:'Iansui', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* --font-body intentionally NOT overridden — see zh-Hans block above */
 }
 :root{
   --paper:#272727;
@@ -359,7 +362,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 </nav>
 
 <!-- site-wide translator: all translations live in language.js -->
-<script src="../language.js"></script>
+<script src="../js/language.js"></script>
 <script>
 document.body.classList.add('ready');
 
@@ -476,6 +479,6 @@ document.body.classList.add('ready');
 })();
 </script>
 
-<script src="../player.js"></script>
+<script src="../js/player.js"></script>
 </body>
 </html>

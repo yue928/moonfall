@@ -12,7 +12,7 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Long+Cang&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../player.css">
+  <link rel="stylesheet" href="../css/player.css">
   <style>
 html[lang="zh-Hans"]{
   --display:'Long Cang', "Fraunces", Georgia, "Times New Roman", serif;
@@ -25,12 +25,6 @@ html[lang="zh-Hant"]{
   --ui:'Iansui', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display:'Iansui', 'Fraunces', Georgia, serif;
   --font-body:'Iansui', system-ui, -apple-system, 'Segoe UI', sans-serif;
-}
-html[lang="zh-Hans"] .news-body{
-  font-family:'Long Cang', "Averia Libre", system-ui;
-}
-html[lang="zh-Hant"] .news-body{
-  font-family:'Iansui', "Averia Libre", system-ui;
 }
     :root{
       --paper:#272727;
@@ -200,8 +194,13 @@ html[lang="zh-Hant"] .news-body{
   <main class="news">
 
     <article class="news-item">
-      <p class="news-date" data-language="d4">July 29, 2026</p>
-      <p class="news-body" data-language="b4">Write your latest update here — what you changed, shipped, or added.</p>
+      <p class="news-date" data-language="d5">27 Aug 2026</p>
+      <p class="news-body" data-language="b5">Finally fixed most of the sizing, overlap, and boundary issues in the portfolio.</p>
+    </article>
+
+    <article class="news-item">
+      <p class="news-date" data-language="d4">17 Aug 2026</p>
+      <p class="news-body" data-language="b4">Web changed from black text on a white background to white text on black, perhaps to keep that quiet and cool style like me. Even tempted to change the font to my own handwriting, but that might be a little too difficult?!</p>
     </article>
 
     <article class="news-item">
@@ -216,7 +215,7 @@ html[lang="zh-Hant"] .news-body{
 
     <article class="news-item">
       <p class="news-date" data-language="d1">27 Jul 2026</p>
-      <p class="news-body" data-language="b1">Finally starting to design this website!!! Still brainstorming...(checking out how others have done it.</p>
+      <p class="news-body" data-language="b1">Starting to design this website!!! Still brainstorming...(checking out how others have done it.</p>
     </article>
 
   </main>
@@ -235,7 +234,7 @@ html[lang="zh-Hant"] .news-body{
   </nav>
 
   <!-- site-wide translator: all translations live in language.js, including the code block -->
-  <script src="../language.js"></script>
+  <script src="../js/language.js"></script>
   <script>
   (function(){
     "use strict";
@@ -292,6 +291,6 @@ html[lang="zh-Hant"] .news-body{
   </script> -->
 
 
-<script src="../player.js"></script>
+<script src="../js/player.js"></script>
 </body>
 </html>

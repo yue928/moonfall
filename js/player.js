@@ -1,29 +1,10 @@
-/* ==========================================================================
-   Shared music player — builds its own markup and mounts it on every page
-   that includes this script + player.css. Opened by clicking "YUE" in the
-   topbar (id="yueToggle"); no navigation, no new page.
-
-   Cross-page continuity: this is a plain multi-page site, so a real <audio>
-   element can't literally survive a browser navigation — there is no way to
-   do that without turning the site into a single-page app. What this does
-   instead: it continuously saves {track, time, playing} to localStorage
-   while playing, and every page reads that back on load and resumes from
-   there — same track, same position, still playing. The only gap is the
-   unavoidable moment of the page swap itself, and browsers sometimes require
-   one tap to let audio resume after a fresh page load (autoplay-with-sound
-   policy) — if that happens the track is still loaded at the exact right
-   spot, just paused, so a single tap on the pin picks it back up.
-
-   To add your own tracks: edit TRACKS below. Drop the audio files in the
-   /music folder (sibling to /html) and point src at them.
-   ========================================================================== */
 (function(){
   "use strict";
 
   var TRACKS = [
-    { title:"Pain", artist:"하현상", src:"../music/Ha Hyun Sang - Pain (SPOTISAVER).mp3" },
+    { title:"Pain", artist:"하현상", src:"../music/Ha Hyun Sang - Pain.mp3" },
     { title:"灯笼", artist:"仇依文", src:"../music/灯笼 - 仇依文.mp3" },
-    { title:"Add your track 3", artist:"Artist name", src:"../music/track-3.mp3" },
+    { title:"You Owe Me", artist:"Malcolm Todd", src:"../music/Malcolm Todd - You Owe Me.mp3" },
     { title:"Add your track 4", artist:"Artist name", src:"../music/track-4.mp3" },
     { title:"Add your track 5", artist:"Artist name", src:"../music/track-5.mp3" }
   ];
@@ -97,6 +78,7 @@
   var tonearm       = document.getElementById("tonearm");
   var pin           = document.getElementById("tonearmPin");
   var pivotEl       = document.getElementById("tonearmPivot");
+  var vinylEl       = document.getElementById("vinyl");
 
   var current  = 0;
   var dragging = false;
@@ -220,6 +202,12 @@
     if (audio.src) audio.play().catch(function(){});
     saveState();
   });
+  // the vinyl itself is the other play control: click the record to play/pause
+  vinylEl.addEventListener("click", function(){
+    if (!started){ loadTrack(0, true); return; }
+    if (audio.paused) audio.play().catch(function(){}); else audio.pause();
+  });
+
   pin.addEventListener("keydown", function(e){
     if (!audio.duration) return;
     var step = audio.duration * 0.02;
